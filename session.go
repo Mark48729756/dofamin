@@ -12,6 +12,7 @@ import (
 	"image"
 	_ "image/png" // картинки, которые прикладывает человек
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -70,6 +71,7 @@ type Session struct {
 	// только внутри идущего ответа
 	desk    Desk
 	free    bool        // разрешено управлять до конца задачи
+	live    *exec.Cmd   // программа, которую человек запустил кнопкой
 	web     bool        // в этой работе читали страницы из интернета
 	hidden  bool        // окно Дофамина убрано
 	acting  atomic.Bool // идёт управление: Esc в любой программе останавливает
@@ -270,6 +272,10 @@ func (s *Session) start(text string, files []Attach, from int) error {
 		name := one(filepath.Base(f.Name), 80)
 		it.Files = append(it.Files, name)
 		if f.Data == "" {
+			if strings.HasPrefix(name, "Скилл ") { // правила для этой просьбы, а не файл
+				msg.Content += "\n\nДелай по этим правилам:\n" + clip(f.Text, 4000)
+				continue
+			}
 			msg.Content += "\n\nФайл " + name + ":\n```\n" + clip(f.Text, maxFile) + "\n```"
 			continue
 		}

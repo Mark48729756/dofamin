@@ -22,6 +22,19 @@ func background(c *exec.Cmd) {
 	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: createNoWind}
 }
 
+// windowed прячет чёрное окно консоли, но не окно самой программы.
+func windowed(c *exec.Cmd) { c.SysProcAttr = &syscall.SysProcAttr{CreationFlags: createNoWind} }
+
+// inConsole открывает программу в отдельном окне консоли: там можно вводить текст.
+func inConsole(dir, exe, file string) error {
+	c := exec.Command("cmd.exe", "/k", exe, file)
+	c.Dir, c.SysProcAttr = dir, &syscall.SysProcAttr{CreationFlags: 0x10} // CREATE_NEW_CONSOLE
+	if err := c.Start(); err != nil {
+		return err
+	}
+	return c.Process.Release()
+}
+
 func shellCommand(s string) *exec.Cmd {
 	c := exec.Command("powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command",
 		"[Console]::OutputEncoding=[Text.Encoding]::UTF8; $OutputEncoding=[Text.Encoding]::UTF8; "+s)

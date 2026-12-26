@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const version = "0.18"
+const version = "0.19"
 
 type Config struct {
 	URL   string `json:"url"`   // адрес модели, после # ключ

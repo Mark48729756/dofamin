@@ -350,6 +350,47 @@ func needsWeb(t string) bool {
 	return freshRe.MatchString(t) || nameRe.MatchString(t) || pkgAsk.MatchString(t) && strings.Contains(t, "?") || pkgAsk.MatchString(t) && nameRe.MatchString(t)
 }
 
+var (
+	refRe  = regexp.MustCompile(`(?i)^(?:а |и |ну )?(?:кто|что)\s+(?:это|они|он|она|оно|такое|такие|такой|такая)(?:\s+(?:такое|такие|такой|такая|значит|вообще|за слово|за люди))*\s*\??$|^(?:а |и )?(?:что (?:это|оно) значит|это кто|это что|кто это)\s*\??$`)
+	wordRe = regexp.MustCompile(`[\p{L}\p{N}-]+`)
+	emptyW = regexp.MustCompile(`(?i)^(?:а|и|ну|я|ты|вы|мы|он|она|оно|они|это|что|кто|как|где|когда|тебе|тебя|мне|меня|нрав\S*|люб\S*|знаешь|знать|слышал|думаешь|про|о|об|в|на|с|у|не|ли|же|бы|такое|такой|такие|такая|есть|или|все|всё|привет|рил|норм|да|нет|ок|там|тут|за|по|из|для|мой|твой|хочу|можешь|расскажи|скажи)$`)
+)
+
+// webQuery решает, искать ли, и составляет запрос. «А кто это такие?» относится к прошлой реплике.
+func (s *Session) webQuery(t string, q *string) bool {
+	t = strings.TrimSpace(t)
+	if needsWeb(t) {
+		*q = t
+		return true
+	}
+	if !refRe.MatchString(t) {
+		return false
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	n := 0
+	for i := len(s.Items) - 1; i >= 0; i-- {
+		if s.Items[i].Kind != "user" {
+			continue
+		}
+		if n++; n == 1 { // это сам вопрос
+			continue
+		}
+		var w []string
+		for _, x := range wordRe.FindAllString(s.Items[i].Text, 30) {
+			if !emptyW.MatchString(x) && len([]rune(x)) > 2 {
+				w = append(w, x)
+			}
+		}
+		if len(w) == 0 || len(w) > 6 {
+			return false
+		}
+		*q = strings.Join(w, " ") + " кто это что значит"
+		return true
+	}
+	return false
+}
+
 // found превращает найденное в текст для модели.
 func found(q string, l []Link) string {
 	var b strings.Builder

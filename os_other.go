@@ -3,6 +3,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -16,6 +17,26 @@ import (
 const shellName = "bash"
 
 func background(c *exec.Cmd) { c.SysProcAttr = &syscall.SysProcAttr{Setpgid: true} }
+
+func windowed(c *exec.Cmd) { background(c) }
+
+// inConsole открывает программу в терминале: там можно вводить текст.
+func inConsole(dir, exe, file string) error {
+	run := []string{"sh", "-c", `"$1" "$2"; printf '\nГотово, нажми Enter'; read _`, "dofamin", exe, file}
+	for _, t := range [][]string{{"x-terminal-emulator", "-e"}, {"gnome-terminal", "--"}, {"konsole", "-e"}, {"xfce4-terminal", "-x"}, {"xterm", "-e"}} {
+		if p, err := exec.LookPath(t[0]); err == nil {
+			c := exec.Command(p, append(t[1:], run...)...)
+			c.Dir = dir
+			background(c)
+			if err := c.Start(); err != nil {
+				return err
+			}
+			go func() { _ = c.Wait() }()
+			return nil
+		}
+	}
+	return errors.New("не нашёл терминал")
+}
 
 func shellCommand(s string) *exec.Cmd {
 	c := exec.Command("bash", "-c", s)

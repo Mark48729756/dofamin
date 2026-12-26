@@ -1080,3 +1080,110 @@ func TestManly(t *testing.T) {
 		}
 	}
 }
+
+// Написал сломанный код: приложение само запускает его, отдаёт ошибку модели и ждёт, пока не заработает.
+func TestSelfCheck(t *testing.T) {
+	if python() == "" {
+		t.Skip("нет Python")
+	}
+	n := 0
+	var seen []string
+	call := func(name string, a map[string]string) string {
+		b, _ := json.Marshal(a)
+		c, _ := json.Marshal(map[string]any{"tool_calls": []any{map[string]any{"index": 0, "id": "c", "function": map[string]string{"name": name, "arguments": string(b)}}}})
+		return string(c)
+	}
+	steps := []string{
+		call("write_file", map[string]string{"path": "g.py", "content": "def f(a):\n    return a[0]\n\nprint(f([]))\n"}), `{"content":"Готово, всё работает!"}`,
+		call("edit_file", map[string]string{"path": "g.py", "old": "return a[0]", "new": "return a[0] if a else 0"}), `{"content":"Исправил."}`}
+	m := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "POST" {
+			fmt.Fprint(w, `{}`)
+			return
+		}
+		b, _ := io.ReadAll(r.Body)
+		seen = append(seen, string(b))
+		d := `{"content":"лишний шаг"}`
+		if n < len(steps) {
+			d = steps[n]
+		}
+		n++
+		fmt.Fprintf(w, "data: {\"choices\":[{\"delta\":%s,\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n", d)
+	}))
+	defer m.Close()
+	setup(Config{URL: m.URL})
+	s, _ := store.create(t.TempDir())
+	if err := s.start("напиши функцию", nil, -1); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2000; i++ {
+		s.mu.Lock()
+		done := s.cancel == nil
+		s.mu.Unlock()
+		if done {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if n != 4 || !strings.Contains(seen[2], "IndexError") {
+		t.Fatal(n, seen[len(seen)-1])
+	}
+	var c []string
+	for _, it := range s.Items {
+		if it.Tool == "check" {
+			c = append(c, it.State)
+		}
+	}
+	if fmt.Sprint(c) != "[error done]" {
+		t.Fatal(c)
+	}
+	put(t, filepath.Join(s.Dir, "net.py"), "import requests\nraise SystemExit(1)\n")
+	put(t, filepath.Join(s.Dir, "pkg.py"), "import zorblax_none\n")
+	put(t, filepath.Join(s.Dir, "loop.py"), "while True: pass\n")
+	put(t, filepath.Join(s.Dir, "bad.py"), "def f(:\n")
+	put(t, filepath.Join(s.Dir, "rm.py"), "import shutil\nshutil.rmtree('x')\n")
+	for f, want := range map[string][2]string{"net.py": {"", ""}, "pkg.py": {"", "zorblax_none"}, "loop.py": {"", ""}, "bad.py": {"SyntaxError", ""}, "rm.py": {"", ""}} {
+		bad, need, _ := s.tryFile(context.Background(), filepath.Join(s.Dir, f))
+		if need != want[1] || (want[0] == "") != (bad == "") || !strings.Contains(bad, want[0]) {
+			t.Error(f, bad, need)
+		}
+	}
+}
+
+func TestWebQuery(t *testing.T) {
+	for _, c := range [][3]string{
+		{"Тебе нравяться фембойчики?", "а кто это такие?", "фембойчики кто это что значит"}, {"ты знаешь про zorblax", "что это", "zorblax кто это что значит"},
+		{"привет", "а кто это такие?", ""}, {"напиши змейку", "рил?", ""}, {"x", "курс доллара", "курс доллара"}, {"скажи", "что это", ""}} {
+		s := &Session{Items: []*Item{{Kind: "user", Text: c[0]}, {Kind: "text", Text: "..."}, {Kind: "user", Text: c[1]}}}
+		q := ""
+		if s.webQuery(c[1], &q); q != c[2] {
+			t.Errorf("%v -> %q", c[:2], q)
+		}
+	}
+}
+
+func TestLaunch(t *testing.T) {
+	if python() == "" {
+		t.Skip("нет Python")
+	}
+	s, _ := store.create(t.TempDir())
+	put(t, filepath.Join(s.Dir, "game.py"), "print('счёт 5')\nraise ValueError('ой')\n")
+	if s.launch("../x.py") == nil || s.launch("a.exe") == nil || s.launch("нет.py") == nil {
+		t.Fatal("запустил лишнее")
+	}
+	if err := s.launch("game.py"); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 1500; i++ {
+		s.mu.Lock()
+		n := len(s.Notes)
+		s.mu.Unlock()
+		if n > 0 {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if len(s.Items) != 1 || s.Items[0].State != "error" || !strings.Contains(s.Items[0].Out, "ValueError") || !strings.Contains(fmt.Sprint(s.Notes), "ой") {
+		t.Fatal(s.Items, s.Notes)
+	}
+}

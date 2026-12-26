@@ -254,6 +254,11 @@ func api(w http.ResponseWriter, r *http.Request, name string) {
 			bad(w, err.Error())
 			return
 		}
+	case "launch":
+		if err := s.launch(q.Text); err != nil {
+			bad(w, err.Error())
+			return
+		}
 	case "more":
 		if err := s.more(); err != nil {
 			bad(w, err.Error())
