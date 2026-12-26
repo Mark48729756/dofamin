@@ -25,10 +25,10 @@ import (
 )
 
 const (
-	modelName = "Qwen3.5-4B-Q4_K_M.gguf"
-	modelURL  = "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/" + modelName
-	modelSHA  = "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
-	modelSize = 2740937888
+	modelName = "lithium-1.gguf"
+	modelURL  = "https://huggingface.co/macospowerpoi/Lithium/resolve/24617515b0346a1f94b4c471ae290af556b66927/" + modelName
+	modelSHA  = "e530c4fafa487b213ca4fd8fbcd9319f85fab60b969adf98350cf5bf0e0ba55e"
+	modelSize = 2815891808
 	eyesFile  = "Qwen3.5-4B-mmproj-F16.gguf"
 	eyesURL   = "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/mmproj-F16.gguf"
 	eyesSHA   = "cd88edcf8d031894960bb0c9c5b9b7e1fea6ebee02b9f7ce925a00d12891f864"
@@ -246,7 +246,7 @@ type ModelState struct {
 	Total  int64  `json:"total,omitempty"`
 	Error  string `json:"error,omitempty"`
 	Where  string `json:"where,omitempty"` // local или адрес
-	Own    bool   `json:"own,omitempty"`   // работает наша Lithium, а не просто основа
+	Own    bool   `json:"own,omitempty"`   // работает Lithium на этом ПК
 }
 
 var (
@@ -314,7 +314,10 @@ func setup(c Config) {
 		setState(ModelState{Status: "error", Error: err.Error(), Where: where})
 		return
 	}
-	setState(ModelState{Status: "ready", Where: where, Own: c.Local && lithium.Load()})
+	if c.Local {
+		dropOld()
+	}
+	setState(ModelState{Status: "ready", Where: where, Own: c.Local})
 }
 
 func startLocal(ctx context.Context) error {
@@ -330,7 +333,7 @@ func startLocal(ctx context.Context) error {
 	}
 	model := filepath.Join(dataDir, modelName)
 	if st, e := os.Stat(model); e != nil || st.Size() != modelSize {
-		if err = download(ctx, modelURL, model, modelSHA, "Скачиваю модель"); err != nil {
+		if err = download(ctx, modelURL, model, modelSHA, "Скачиваю Lithium"); err != nil {
 			return fmt.Errorf("модель не скачалась: %w. Скачанное сохранено, в следующий раз продолжу с этого места", err)
 		}
 	}
@@ -349,97 +352,11 @@ func startLocal(ctx context.Context) error {
 	return nil
 }
 
-// trainedName: наша обученная часть, модель Lithium. Без неё работает основа с описанным характером.
-const trainedName = "lithium.gguf"
-
-// trainedURL: переменная ради проверок.
-var trainedURL = "https://mark48729756.github.io/dofamin/files/lithium.gguf"
-
-// lithiumSHA вписывает сборка (rel.sh). Из «Загрузок» берём только ровно тот файл, который выпустили мы.
-var lithiumSHA string
-
-// lithium: с чем модель запущена сейчас, для подписи в окне.
-var lithium atomic.Bool
-
-func isGGUF(b []byte) bool { return len(b) > 4 && string(b[:4]) == "GGUF" }
-
-// trained ищет Lithium рядом с программой и в «Загрузках», запоминает копию и возвращает путь к ней.
-func trained() string {
-	saved := filepath.Join(dataDir, trainedName)
-	var found []byte
-	if len(embedded) > 0 { // Lithium уже внутри программы
-		if fileSum(saved) == lithiumSHA {
-			return saved
-		}
-		found = embedded
-	} else if exe, err := os.Executable(); err == nil {
-		if b, err := os.ReadFile(filepath.Join(filepath.Dir(exe), trainedName)); err == nil && isGGUF(b) && (lithiumSHA == "" || fmt.Sprintf("%x", sha256.Sum256(b)) == lithiumSHA) {
-			found = b
-		}
+// dropOld убирает файлы прошлых версий, где модель состояла из двух частей: это почти 3 ГБ.
+func dropOld() {
+	for _, f := range []string{"Qwen3.5-4B-Q4_K_M.gguf", "Qwen3.5-4B-Q4_K_M.gguf.part", "lithium.gguf"} {
+		_ = os.Remove(filepath.Join(dataDir, f))
 	}
-	if found == nil && lithiumSHA != "" && fileSum(saved) != lithiumSHA {
-		for _, d := range downloadDirs() {
-			var ps []string // браузер мог назвать «lithium (1).gguf», а архив с сайтом распаковаться в папку
-			for _, in := range []string{"", "*", filepath.Join("*", "*")} {
-				l, _ := filepath.Glob(filepath.Join(d, in, "lithium*.gguf"))
-				ps = append(ps, l...)
-			}
-			for _, p := range ps {
-				if st, err := os.Stat(p); err != nil || !st.Mode().IsRegular() || st.Size() > 1<<30 {
-					continue
-				}
-				if b, err := os.ReadFile(p); err == nil && isGGUF(b) && fmt.Sprintf("%x", sha256.Sum256(b)) == lithiumSHA {
-					found = b
-				}
-			}
-		}
-	}
-	// файла нигде нет или он от прошлой версии: берём с нашего сайта, сумма вписана в программу
-	if found == nil && lithiumSHA != "" && fileSum(saved) != lithiumSHA {
-		ctx, stop := context.WithTimeout(context.Background(), 20*time.Minute)
-		defer stop()
-		if download(ctx, trainedURL, saved+".new", lithiumSHA, "Скачиваю Lithium") == nil && os.Rename(saved+".new", saved) == nil {
-			return saved
-		}
-	}
-	if found != nil {
-		tmp := saved + ".tmp"
-		if os.WriteFile(tmp, found, 0o600) == nil && os.Rename(tmp, saved) == nil {
-			return saved
-		}
-	}
-	if _, err := os.Stat(saved); err == nil {
-		return saved
-	}
-	return ""
-}
-
-func fileSum(p string) string {
-	f, err := os.Open(p)
-	if err != nil {
-		return ""
-	}
-	defer f.Close()
-	h := sha256.New()
-	if _, err = io.Copy(h, f); err != nil {
-		return ""
-	}
-	return hex.EncodeToString(h.Sum(nil))
-}
-
-func downloadDirs() (l []string) {
-	h, err := os.UserHomeDir()
-	if err != nil {
-		return
-	}
-	// в Linux папка может называться как угодно, её имя записано здесь
-	b, _ := os.ReadFile(filepath.Join(h, ".config", "user-dirs.dirs"))
-	for _, ln := range strings.Split(string(b), "\n") {
-		if v, ok := strings.CutPrefix(strings.TrimSpace(ln), "XDG_DOWNLOAD_DIR="); ok {
-			l = append(l, strings.Replace(strings.Trim(v, `"`), "$HOME", h, 1))
-		}
-	}
-	return append(l, filepath.Join(h, "Downloads"), filepath.Join(h, "Загрузки"))
 }
 
 func launch(ctx context.Context, exe, model string) error {
@@ -449,10 +366,6 @@ func launch(ctx context.Context, exe, model string) error {
 	}
 	defer log.Close()
 	args := []string{"-m", model, "--host", "127.0.0.1", "--port", "8177", "-c", "16384", "-np", "1", "--jinja"}
-	p := trained()
-	if lithium.Store(p != ""); p != "" {
-		args = append(args, "--lora", p)
-	}
 	if eyes.Load() {
 		args = append(args, "--mmproj", filepath.Join(dataDir, eyesFile))
 	}

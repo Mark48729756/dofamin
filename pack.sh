@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"; umask 022
 v=$(sed -n 's/.*version = "\([0-9.]*\)".*/\1/p' main.go); out="$PWD/out"; mkdir -p "$out"
-ld="-s -w -X main.lithiumSHA=$LITHIUM_SHA"
+ld="-s -w"
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$ld" -o linux/dofamin .
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "$ld" -o linux/dofamin-arm64 .
 cp site/logos/dopamine/app-icon.svg linux/icon.svg

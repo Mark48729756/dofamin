@@ -28,10 +28,10 @@ Lithium маленькая, поэтому ошибается чаще боль�
 ./build.sh
 ```
 
-Нужны Go и файл `lithium.gguf` с сайта. Проверки: `go test ./...`
+Нужен Go. Проверки: `go test ./...`
 
 ## На чём сделано
 
-- Модель Lithium. Лицензии: [`site/licenses.txt`](site/licenses.txt)
+- Модель [Lithium](https://huggingface.co/macospowerpoi/Lithium), один файл на 2,8 ГБ. Лицензии: [`site/licenses.txt`](site/licenses.txt)
 - Движок: [llama.cpp](https://github.com/ggml-org/llama.cpp), MIT. Приложение скачивает его официальную сборку
 - Шрифт Source Serif, SIL OFL, текст лицензии в `site/fonts`

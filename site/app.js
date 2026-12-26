@@ -140,7 +140,7 @@ function ui(){const v=cur||draft,m=S.model,home=!cur||!cur.items.length,flipped=
   $("q").placeholder=home?(sec==="code"?"Опиши, что нужно сделать":"Спроси что угодно"):cur?.running?"Напиши следующее, отправлю, когда закончит":"Ответить";
   const run=!!cur?.running,has=!!$("q").value.trim()||files.length>0,stop=run&&!has;if($("go").k!==stop){$("go").k=stop;$("go").innerHTML=ico(stop?"stop":"up");grow($("go").firstChild)}$("go").classList.toggle("pend",pend);$("go").setAttribute("aria-label",stop?"Остановить":run?"Отправить следом":"Отправить");$("go").disabled=!stop&&(m.status!=="ready"&&!load||!has);
   ats();info();recent();
-  $("mst").textContent={none:"Модель не скачана",download:"Скачиваю модель",loading:"Модель загружается",ready:m.own?"Модель готова":"Нет файла lithium.gguf",error:"Модель не работает"}[m.status];wait();
+  $("mst").textContent={none:"Модель не скачана",download:"Скачиваю модель",loading:"Модель загружается",ready:"Модель готова",error:"Модель не работает"}[m.status];wait();
   const y=$("form").getBoundingClientRect().top;if(flipped&&ui.y){move($("form"),[{transform:`translateY(${ui.y-y}px)`},{transform:"none"}],460);if(home)rise($("hi"),16,420)}ui.y=y;window.onlook?.()}
 /* модель живёт только на этом ПК: выбирать нечего, можно лишь скачать её один раз */
 let setupKey="",pace=[];
@@ -306,7 +306,7 @@ $("df").onsubmit=e=>{e.preventDefault();dirs($("dp").value).catch(x=>{$("dirs").
 $("dok").onclick=async()=>{try{await dirs($("dp").value)}catch(x){$("dirs").innerHTML=`<p>${esc(x.message)}</p>`;return}draft={dir:D.path,mode:mem("mode")||"auto",effort:draft.effort,computer:draft.computer};const t=$("q").value;jot();sec="code";mem("sec",sec);if(t)drafts["new-code"]=t;$("dd").close();cur=null;guard(show)(null,!!t)};
 /* настройки */
 const theme=()=>{const t=mem("theme");if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;for(const b of $("theme").children)b.setAttribute("aria-pressed",b.dataset.t===t);Sign.set({})};
-function settings(){const m=S.model;$("about").value=S.prefs?.about||"";$("nol").hidden=m.own||m.status!=="ready";$("ds").showModal()}
+function settings(){const m=S.model;$("about").value=S.prefs?.about||"";$("ds").showModal()}
 $("cfg").onclick=()=>settings();$("theme").onclick=e=>{const b=e.target.closest("button");if(!b)return;mem("theme",b.dataset.t);if(document.startViewTransition&&!calm())document.startViewTransition(theme);else theme()};
 $("sok").onclick=()=>$("ds").close();$("ds").addEventListener("close",guard(async()=>{const t=$("about").value.trim();if(t!==(S.prefs?.about||""))await api("prefs",{about:t})}));
 /* свои команды */

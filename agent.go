@@ -546,6 +546,9 @@ func (s *Session) generate(ctx context.Context, ctxSize int) (Msg, error) {
 		"chat_template_kwargs": map[string]any{"enable_thinking": think},
 		"temperature":          0.2, "top_p": 0.8, "top_k": 20, "min_p": 0,
 	}
+	if s.smallTalk() { // в болтовне живее, в деле точнее
+		body["temperature"], body["top_p"] = 0.7, 0.9
+	}
 	var tools []any
 	if s.Dir != "" && s.mode() == "plan" {
 		tools = append(tools, toolSpecs[:readOnly]...)
@@ -562,15 +565,9 @@ func (s *Session) generate(ctx context.Context, ctxSize int) (Msg, error) {
 			tools = append(tools, webSpec)
 		}
 		body["tools"] = tools
-		if getState().Own { // на полной силе обучение мешает вызывать инструменты
-			body["lora"] = []any{map[string]any{"id": 0, "scale": 0.4}}
-		}
 	}
 	if s.maker() { // чтобы каждый раз отвечал по-разному
 		body["temperature"], body["top_p"] = 0.75, 0.9
-		if getState().Own {
-			body["lora"] = []any{map[string]any{"id": 0, "scale": 0.3}}
-		}
 	}
 	if think {
 		body["temperature"], body["top_p"] = 0.4, 0.9

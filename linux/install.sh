@@ -9,7 +9,6 @@ if pkill -TERM -u "$(id -u)" -x dofamin 2>/dev/null; then echo "Закрыл с�
 mkdir -p "$HOME/.local/bin" "$data/applications" "$data/icons/hicolor/scalable/apps" "$data/Dofamin"
 install -m 755 "${bin:-dofamin}" "$HOME/.local/bin/dofamin.new" && mv -f "$HOME/.local/bin/dofamin.new" "$HOME/.local/bin/dofamin"
 install -m 644 icon.svg "$data/icons/hicolor/scalable/apps/dofamin.svg"
-if [ -f lithium.gguf ]; then install -m 600 lithium.gguf "$data/Dofamin/lithium.gguf"; fi
 run="$HOME/.local/bin/dofamin"
 case "$run" in *[!a-zA-Z0-9/._-]*) run="\"$run\"" ;; esac # KDE сверяет путь буквально, поэтому кавычки только при нужде
 cat > "$data/applications/dofamin.desktop" <<END
