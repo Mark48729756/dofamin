@@ -40,6 +40,7 @@ type Item struct {
 	Time  int64      `json:"time,omitempty"`
 	Files []string   `json:"files,omitempty"`
 	Links []Link     `json:"links,omitempty"` // источники поиска
+	Need  string     `json:"need,omitempty"`  // какого пакета Python не хватает
 	Why   string     `json:"why,omitempty"`   // чем опасна команда
 	Undo  string     `json:"undo,omitempty"`  // можно вернуть файл как было
 }
@@ -72,6 +73,7 @@ type Session struct {
 	desk    Desk
 	free    bool        // разрешено управлять до конца задачи
 	live    *exec.Cmd   // программа, которую человек запустил кнопкой
+	hot     bool        // пишем заново другим способом
 	web     bool        // в этой работе читали страницы из интернета
 	hidden  bool        // окно Дофамина убрано
 	acting  atomic.Bool // идёт управление: Esc в любой программе останавливает
@@ -332,7 +334,7 @@ func (s *Session) start(text string, files []Attach, from int) error {
 		s.Notes = nil
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	s.cancel, s.web = cancel, false
+	s.cancel, s.web, s.hot = cancel, false, false
 	if s.Title == "" {
 		if s.Title = one(text, 60); s.Title == "" {
 			s.Title = it.Files[0]

@@ -365,7 +365,11 @@ func launch(ctx context.Context, exe, model string) error {
 		return err
 	}
 	defer log.Close()
-	args := []string{"-m", model, "--host", "127.0.0.1", "--port", "8177", "-c", "16384", "-np", "1", "--jinja"}
+	args := []string{"-m", model, "--host", "127.0.0.1", "--port", "8177", "-c", "16384", "-np", "1", "--jinja",
+		// кеш по умолчанию до 8 ГБ: на домашнем ПК память уходит на диск, и ответа ждёшь минутами
+		"--cache-ram", "512",
+		// закладки в разговоре: без них модель перечитывает его целиком на каждое сообщение
+		"--checkpoint-min-step", "128", "--ctx-checkpoints", "6"}
 	if eyes.Load() {
 		args = append(args, "--mmproj", filepath.Join(dataDir, eyesFile))
 	}

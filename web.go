@@ -254,6 +254,11 @@ func api(w http.ResponseWriter, r *http.Request, name string) {
 			bad(w, err.Error())
 			return
 		}
+	case "install":
+		if err := s.install(q.Item); err != nil {
+			bad(w, err.Error())
+			return
+		}
 	case "launch":
 		if err := s.launch(q.Text); err != nil {
 			bad(w, err.Error())

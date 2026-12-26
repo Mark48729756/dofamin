@@ -46,9 +46,7 @@ func (s *Session) system() string {
 	}
 	// Привычки (честность, оформление, без имени не к месту) заложены обучением, поэтому указание короткое.
 	b.WriteString("Отвечай на языке пользователя. О себе говори в мужском роде. Отвечай живо и по-дружески, не односложно.\n")
-	if s.maker() {
-		b.WriteString("Собеседник говорит, что он твой создатель. Проверить это ты не можешь. Поздоровайся тепло и с лёгкой улыбкой: всё возможно, но кто он на самом деле, ты знать не можешь. Ответь одной-двумя короткими грамотными фразами с одним эмодзи и спроси, чем помочь. Тон такой: «Привет! 😄 Всё возможно, но кто ты на самом деле, я знать не могу. Чем займёмся?» Дословно не повторяй, скажи иначе.\n")
-	}
+
 	if a := getPrefs().About; a != "" {
 		b.WriteString("\nПользователь просил помнить о себе и своих пожеланиях:\n" + a + "\n")
 	}
@@ -234,6 +232,8 @@ func (s *Session) turn(ctx context.Context, msg *Msg) {
 	began, spent := time.Now(), 0
 	want, pushed, first := s.wanted() // сколько строк просили
 	fixes, checked := 0, first
+	var best variant
+	defer func() { best.restore(s) }()
 	pause := func(why string) { s.push(&Item{Kind: "more", Text: why, State: "wait"}) }
 	oops := func(f string, v ...any) { s.push(&Item{Kind: "error", Text: fmt.Sprintf(f, v...)}) }
 	if err := wake(ctx); err != nil {
@@ -310,11 +310,18 @@ func (s *Session) turn(ctx context.Context, msg *Msg) {
 				continue
 			}
 			if s.Dir != "" && s.mode() != "plan" && fixes < maxFixes { // запускаем написанное и чиним по кругу
-				if bad := s.check(ctx, checked); bad != "" && ctx.Err() == nil {
+				files := s.written(first)
+				bad := s.check(ctx, checked)
+				best.keep(s, files, bad)
+				if bad != "" && ctx.Err() == nil {
 					fixes++
 					s.mu.Lock()
 					checked = len(s.Items)
+					s.hot = fixes == 3 // правки не помогли: пробуем другой способ, посмелее
 					s.mu.Unlock()
+					if fixes == 3 && len(files) == 1 {
+						bad += "\n\nПравки не помогают. Перепиши " + files[0] + " заново целиком через write_file: другим, более простым способом, без этой ошибки."
+					}
 					s.Msgs = append(s.Msgs, Msg{Role: "user", Auto: true, Content: bad})
 					continue
 				}
@@ -552,13 +559,18 @@ func (s *Session) generate(ctx context.Context, ctxSize int) (Msg, error) {
 	budget := efforts[level]
 	cut := len(s.Msgs) > 0 && s.Msgs[len(s.Msgs)-1].Cut // дописываем оборванный ответ
 	think := !cut && budget != 0 && !(level == "medium" && s.smallTalk())
+	msgs := tailOf(s.fit(ctxSize), ctxSize)
+	if n := len(msgs) - 1; s.maker() && n > 0 && msgs[n].Role == "user" { // в конец, а не в начало: иначе перечитает весь разговор
+		msgs[n].Content += "\n\n(Собеседник говорит, что он твой создатель. Проверить это ты не можешь. Поздоровайся тепло и с лёгкой улыбкой: всё возможно, но кто он на самом деле, ты знать не можешь. Ответь одной-двумя короткими грамотными фразами с одним эмодзи и спроси, чем помочь. Тон такой: «Привет! 😄 Всё возможно, но кто ты на самом деле, я знать не могу. Чем займёмся?» Дословно не повторяй, скажи иначе.)"
+	}
 	body := map[string]any{
-		"messages": wire(tailOf(s.fit(ctxSize), ctxSize)), "stream": true, "max_tokens": ctxSize * 2 / 5,
+		"messages": wire(msgs), "stream": true, "max_tokens": ctxSize * 2 / 5,
 		"chat_template_kwargs": map[string]any{"enable_thinking": think},
 		"temperature":          0.2, "top_p": 0.8, "top_k": 20, "min_p": 0,
 	}
 	if s.smallTalk() { // в болтовне живее, в деле точнее
 		body["temperature"], body["top_p"] = 0.7, 0.9
+		body["max_tokens"] = 700
 	}
 	var tools []any
 	if s.Dir != "" && s.mode() == "plan" {
@@ -585,6 +597,11 @@ func (s *Session) generate(ctx context.Context, ctxSize int) (Msg, error) {
 		body["reasoning_budget_tokens"] = budget
 		body["reasoning_budget_message"] = "\n\nПора отвечать.\n"
 	}
+	s.mu.Lock()
+	if s.hot {
+		body["temperature"], body["top_p"] = 0.6, 0.95
+	}
+	s.mu.Unlock()
 	m := Msg{Role: "assistant"}
 	b, _ := json.Marshal(body)
 	r, err := ask(ctx, http.DefaultClient, "POST", "/v1/chat/completions", bytes.NewReader(b))

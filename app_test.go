@@ -1168,6 +1168,11 @@ func TestLaunch(t *testing.T) {
 	}
 	s, _ := store.create(t.TempDir())
 	put(t, filepath.Join(s.Dir, "game.py"), "print('счёт 5')\nraise ValueError('ой')\n")
+	s.push(&Item{Kind: "tool", Tool: "check", Need: "x; rm -rf /"})
+	if s.install(0) == nil || s.install(5) == nil || s.install(-1) == nil {
+		t.Fatal("ставит что попало")
+	}
+	s.Items = nil
 	if s.launch("../x.py") == nil || s.launch("a.exe") == nil || s.launch("нет.py") == nil {
 		t.Fatal("запустил лишнее")
 	}
@@ -1185,5 +1190,56 @@ func TestLaunch(t *testing.T) {
 	}
 	if len(s.Items) != 1 || s.Items[0].State != "error" || !strings.Contains(s.Items[0].Out, "ValueError") || !strings.Contains(fmt.Sprint(s.Notes), "ой") {
 		t.Fatal(s.Items, s.Notes)
+	}
+}
+
+// Правки не помогают: пишет заново смелее; если вышло хуже, возвращается лучший вариант.
+func TestVariants(t *testing.T) {
+	if python() == "" {
+		t.Skip("нет Python")
+	}
+	n := 0
+	var seen []string
+	file := func(c string) string {
+		b, _ := json.Marshal(map[string]string{"path": "g.py", "content": c})
+		x, _ := json.Marshal(map[string]any{"tool_calls": []any{map[string]any{"index": 0, "id": "c", "function": map[string]string{"name": "write_file", "arguments": string(b)}}}})
+		return string(x)
+	}
+	end := `{"content":"Готово"}`
+	steps := []string{file("print(1)\nraise ValueError('a')\n"), end, file("x = [\n"), end, file("def f(:\n"), end, file("y = (\n"), end, file("z = {\n"), end, file("w = [[\n"), end}
+	m := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "POST" {
+			fmt.Fprint(w, `{}`)
+			return
+		}
+		b, _ := io.ReadAll(r.Body)
+		seen = append(seen, string(b))
+		d := end
+		if n < len(steps) {
+			d = steps[n]
+		}
+		n++
+		fmt.Fprintf(w, "data: {\"choices\":[{\"delta\":%s,\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n", d)
+	}))
+	defer m.Close()
+	setup(Config{URL: m.URL})
+	s, _ := store.create(t.TempDir())
+	if err := s.start("напиши программу", nil, -1); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 4000; i++ {
+		s.mu.Lock()
+		done := s.cancel == nil
+		s.mu.Unlock()
+		if done {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if n != 12 || !strings.Contains(seen[6], "другим, более простым способом") || !strings.Contains(seen[6], `"temperature":0.6`) || strings.Contains(seen[8], `"temperature":0.6`) {
+		t.Fatal(n)
+	}
+	if got := get(filepath.Join(s.Dir, "g.py")); got != "print(1)\nraise ValueError('a')\n" || !strings.Contains(s.Items[len(s.Items)-1].Text, "самый удачный") {
+		t.Fatalf("%q %+v", got, s.Items[len(s.Items)-1])
 	}
 }

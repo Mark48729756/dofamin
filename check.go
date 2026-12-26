@@ -131,7 +131,7 @@ func (s *Session) check(ctx context.Context, from int) string {
 		}
 		it := &Item{Kind: "tool", Tool: "check", Arg: f, State: "done"}
 		if need != "" {
-			it.State, it.Out = "error", "На этом компьютере нет пакета. Поставь его командой:\npython -m pip install "+need
+			it.State, it.Need, it.Out = "error", need, "Для запуска нужен пакет "+need+", на этом компьютере его нет."
 		} else if bad != "" {
 			it.State, it.Out = "error", bad
 		}
@@ -190,7 +190,7 @@ func (s *Session) launch(f string) error {
 			if v := pipName[n]; v != "" {
 				n = v
 			}
-			it.Out = "На этом компьютере нет пакета. Поставь его командой:\npython -m pip install " + n
+			it.Need, it.Out = n, "Для запуска нужен пакет "+n+", на этом компьютере его нет."
 		}
 		if err != nil {
 			it.State = "error"
@@ -207,4 +207,95 @@ func (s *Session) launch(f string) error {
 		s.mu.Unlock()
 	}()
 	return nil
+}
+
+var pkgNameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,60}$`)
+
+// install ставит пакет, которого не хватило при запуске. Только по кнопке и только тот, что назвала проверка.
+func (s *Session) install(i int) error {
+	s.mu.Lock()
+	n := ""
+	if i >= 0 && i < len(s.Items) {
+		n = s.Items[i].Need
+	}
+	s.mu.Unlock()
+	py := python()
+	if !pkgNameRe.MatchString(n) || py == "" {
+		return errors.New("Ставить нечего")
+	}
+	s.change(i, func(it *Item) { it.Need = "" })
+	k := s.push(&Item{Kind: "tool", Tool: "run", Arg: "python -m pip install " + n, State: "run"})
+	go func() {
+		ctx, stop := context.WithTimeout(context.Background(), 10*time.Minute)
+		defer stop()
+		c := exec.CommandContext(ctx, py, "-m", "pip", "install", "--disable-pip-version-check", n)
+		background(c)
+		var o tail
+		c.Stdout, c.Stderr, c.WaitDelay = &o, &o, 3*time.Second
+		err := c.Run()
+		out := clip(strings.TrimSpace(clean(strings.ToValidUTF8(string(o.head)+string(o.end), "?"))), 2500)
+		s.change(k, func(it *Item) {
+			if it.State, it.Out = "done", out; err != nil {
+				it.State = "error"
+			}
+		})
+		s.mu.Lock()
+		if err == nil {
+			s.Notes = append(s.Notes, "Пакет "+n+" поставлен.")
+		}
+		s.save()
+		s.mu.Unlock()
+	}()
+	return nil
+}
+
+// variant помнит самый удачный вид файла за всю работу: переписал хуже, вернём лучший.
+type variant struct {
+	path, text string
+	rank       int // 0 работает, 1 падает на ходу, 2 даже не читается
+	last       int
+	has        bool
+}
+
+func rankOf(bad string) int {
+	switch {
+	case bad == "":
+		return 0
+	case strings.Contains(bad, "SyntaxError") || strings.Contains(bad, "IndentationError") || strings.Contains(bad, "TabError"):
+		return 2
+	}
+	return 1
+}
+
+func (v *variant) keep(s *Session, files []string, bad string) {
+	if len(files) != 1 { // несколько файлов зависят друг от друга, по одному их не откатить
+		v.has, v.path = false, "-"
+		return
+	}
+	p, err := s.resolve(files[0])
+	if err != nil || !s.inside(p) || v.path != "" && v.path != p {
+		return
+	}
+	t, err := readText(p)
+	if err != nil {
+		return
+	}
+	v.last = rankOf(bad)
+	if !v.has || v.last <= v.rank {
+		v.path, v.text, v.rank, v.has = p, t, v.last, true
+	}
+}
+
+func (v *variant) restore(s *Session) {
+	if !v.has || v.last <= v.rank {
+		return
+	}
+	now, err := readText(v.path)
+	if err != nil || now == v.text || save(v.path, v.text, now, true) != nil {
+		return
+	}
+	i := s.push(&Item{Kind: "tool", Tool: "write_file", Arg: s.show(v.path), State: "done"})
+	s.change(i, func(it *Item) { it.Diff, it.Add, it.Del = diff(now, v.text) })
+	s.keepUndo(i, Undo{v.path, now, v.text, true})
+	s.push(&Item{Kind: "text", Text: "Последний вариант вышел хуже, поэтому вернул самый удачный из тех, что были."})
 }
