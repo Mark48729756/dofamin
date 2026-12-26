@@ -32,6 +32,6 @@ Lithium маленькая, поэтому ошибается чаще боль�
 
 ## На чём сделано
 
-- Lithium: дообученная часть (LoRA) к открытой модели [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B), Apache 2.0
+- Модель Lithium. Лицензии: [`site/licenses.txt`](site/licenses.txt)
 - Движок: [llama.cpp](https://github.com/ggml-org/llama.cpp), MIT. Приложение скачивает его официальную сборку
 - Шрифт Source Serif, SIL OFL, текст лицензии в `site/fonts`
