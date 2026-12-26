@@ -47,19 +47,19 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--card);co
 .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}.picks .pick{margin:0}#d-app{width:min(760px,calc(100vw - 32px))}.pick{display:block;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:12px}.pick:hover{border-color:var(--clay);background:var(--soft)}.pick b{display:block;font-size:18px}.pick span{color:var(--dim);font-size:15.5px}dialog>p{font-size:15px;color:var(--dim);margin:16px 0 0}
 @media(max-width:860px){nav{display:none}header .w{justify-content:space-between}.ch,.hon,.nums{grid-template-columns:minmax(0,1fr)}.hon ul+h3,.hon div+div{margin-top:38px}.steps{grid-template-columns:minmax(0,1fr);gap:26px}.steps li{padding:18px 0 0}.way li{grid-template-columns:minmax(0,1fr)}.ch:nth-of-type(even)>svg{order:0}.hero .go{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-/* кино: сцены складываются стопкой обычной прокруткой, текст не прячется. Без скриптов и при «меньше движения» остаётся обычная страница */
+/* кино: сцены на весь экран идут друг за другом обычной прокруткой. Без скриптов и при «меньше движения» остаётся обычная страница */
 .t0{margin:0}
 .cine{--top:68px;--full:calc(100svh - var(--top));scroll-padding-top:var(--top)}
 .cine .shot{height:calc(var(--full)*1.7);background:#fbeee0}.cine .hero{position:sticky;top:var(--top);height:var(--full);min-height:0;max-height:none}
 .cine .hero h1{transform-origin:0 100%}.hero .glow{display:none}.cine .hero .glow{display:block;position:absolute;z-index:2;left:50%;top:50%;width:20vmax;height:20vmax;margin:-10vmax;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,#fbeee0 40%,#fbeee000)}
 .cine .hero canvas{animation:dawn 1.4s ease-out backwards}@keyframes dawn{from{opacity:0}}.cine .hero .w>*{animation:rise .8s .25s cubic-bezier(.2,.7,.2,1) backwards}.cine .hero .w>p{animation-delay:.35s}.cine .hero .w>.two{animation-delay:.45s}@keyframes rise{from{opacity:0;translate:0 22px}}
 .cine #app{padding:0;background:#fbeee0}.cine #app>.w{max-width:none;padding:0}
-.cine .t0,.cine .ch{position:sticky;top:var(--top);min-height:var(--full);margin:0;padding:clamp(24px,5vh,56px) max(22px,7vw)}.cine.flat .t0,.cine.flat .ch{position:relative;top:0}
+.cine .t0,.cine .ch{position:relative;min-height:var(--full);margin:0;padding:clamp(24px,5vh,56px) max(22px,7vw)}
 .cine .t0{display:flex;flex-direction:column;justify-content:center;background:#fbeee0;color:#2b131f}.cine .t0 h2{font-size:clamp(42px,7.6vw,116px);line-height:1;letter-spacing:-.035em;max-width:9.5em}.cine .t0 p{color:#5a3a40;font-size:clamp(18px,1.6vw,22px)}
 .cine .ch{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);background:var(--c);color:var(--t);overflow:hidden}.cine .ch p{color:inherit;font-size:clamp(17px,1.4vw,20px)}.cine .ch h3{font-size:clamp(30px,3.7vw,56px);line-height:1.04;letter-spacing:-.028em}.cine .ch svg{border-radius:0;max-height:70svh;overflow:visible}
 .cine .ch2{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.cine .ch>div{position:relative;z-index:1}
 .ch1{--c:#D97757;--t:#1c0f0c}.ch2{--c:#2b131f;--t:#fbeee0}.ch3{--c:#efc9a4;--t:#2b131f}.cine .ch1 img,.cine .ch3 img{filter:brightness(0) opacity(.86)}
-.cine .up{transform:translateY(22px)}.cine .up.in{transform:none;transition:transform .55s var(--d,0s) cubic-bezier(.2,.7,.2,1)}
+.cine .up{transform:translateY(10px)}.cine .up.in{transform:none;transition:transform .55s var(--d,0s) cubic-bezier(.2,.7,.2,1)}
 .cine .row i{transform:scaleX(0);transform-origin:left}.cine .in .row i{transform:none;transition:transform .9s .1s cubic-bezier(.2,.75,.2,1)}
 .end{position:relative;background:var(--night);color:var(--star);overflow:hidden}.end .w{position:relative;z-index:1}.end p{color:#eadacd!important}.end .go{background:var(--star);color:var(--night)}.end .go:hover{background:#fff;color:var(--night)}
 .end canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cine .end{min-height:var(--full);display:grid;align-items:center;padding-block:60px}.cine .end h2{font-size:clamp(40px,6.6vw,100px);line-height:1;letter-spacing:-.034em}.cine .end p{text-shadow:0 0 16px #0d090b,0 0 5px #0d090b}.cine .end::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 46% at 50% 50%,#0d090bc9,#0d090b00)}
@@ -166,25 +166,17 @@ const RED='#c42a47',CLAY='#D97757',CREAM='#fbeee0',PLUM='#2b131f',SAND='#efc9a4'
 
 /* кино: одна функция на прокрутку, всё считается от положения страницы */
 const film=(()=>{const root=document.documentElement;if(!root.classList.contains('cine'))return null;
-  const shot=$('shot'),hero=$('hero'),h1=hero.querySelector('h1'),rest=[...hero.querySelectorAll('.w>p,.w>.two')],glow=hero.querySelector('.glow'),app=$('app'),t0=app.querySelector('.t0'),ch=[...app.querySelectorAll('.ch')],hon=$('honest'),end=document.querySelector('.end');
+  const shot=$('shot'),hero=$('hero'),h1=hero.querySelector('h1'),rest=[...hero.querySelectorAll('.w>p,.w>.two')],glow=hero.querySelector('.glow'),end=document.querySelector('.end');
   const cl=x=>Math.min(1,Math.max(0,x)),at=(u,a,b)=>cl((u-a)/(b-a)),soft=x=>x*x*(3-2*x),st={fly:0,out:0,intro:0};
-  const sc=[t0,...ch];const fit=()=>{root.classList.remove('flat');root.classList.toggle('flat',sc.some(c=>c.offsetHeight>innerHeight-66))};
   let raf=0;const run=()=>{raf=0;const top=68,H=innerHeight-top;
     /* пролёт сквозь галактику */
     const a=shot.getBoundingClientRect(),p=cl((top-a.top)/(a.height-H));st.fly=p;const t=soft(at(p,0,.5));
     h1.style.transform=p?`scale(${(1+t*.35).toFixed(3)})`:'';h1.style.opacity=1-at(p,.25,.55);for(const e of rest){e.style.opacity=1-at(p,.12,.4);e.style.visibility=p>.4?'hidden':''}
     const g=at(p,.45,.95);glow.style.opacity=Math.min(1,g*2.5);glow.style.transform=`scale(${(.2+g*g*24).toFixed(3)})`;
-    /* сцены приложения */
-    /* сначала все замеры, потом все правки, чтобы не дёргалось */
-    const flat=root.classList.contains('flat'),Y=sc.map(c=>c.getBoundingClientRect().top);
-    sc.forEach((c,i)=>{const k=1-cl((Y[i]-top)/H),n=i+1<sc.length?1-cl((Y[i+1]-top)/H):0,svg=i?c.firstElementChild:null;
-      if(i&&!flat){const m=soft(k);c.style.clipPath=k>=1||k<=0?'none':`inset(0 ${(5*(1-m)).toFixed(2)}% 0 ${(5*(1-m)).toFixed(2)}% round ${(40*(1-m)).toFixed(0)}px ${(40*(1-m)).toFixed(0)}px 0 0)`;svg.style.transform=`scale(${mix(.9,1,m).toFixed(3)})`}
-      c.style.filter=n>0&&n<1&&!flat?`brightness(${(1-n*.3).toFixed(3)})`:'';
-      if(svg){const off=k<=0||n>=1&&!flat?'1':'';if(svg.dataset.off!==off){svg.dataset.off=off;svg.wake?.()}}});
     /* последний кадр: камера отъезжает */
     const e=end.getBoundingClientRect(),near=e.top<innerHeight*1.15;
     if(near){const k=soft(at(innerHeight-e.top,0,innerHeight*.85));st.back=k;end.style.clipPath=k>=1?'none':`inset(0 ${(5*(1-k)).toFixed(2)}% 0 ${(5*(1-k)).toFixed(2)}% round ${(40*(1-k)).toFixed(0)}px)`}};
-  const ask=()=>{if(!raf)raf=requestAnimationFrame(run)};addEventListener('scroll',ask,{passive:true});addEventListener('resize',()=>{fit();ask()});document.fonts?.ready.then(()=>{fit();ask()});fit();
+  const ask=()=>{if(!raf)raf=requestAnimationFrame(run)};addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);
   /* появление блоков */
   const io=new IntersectionObserver(l=>{for(const x of l)if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}},{rootMargin:'0px 0px -4% 0px'});
   document.querySelectorAll('#honest h2,#honest .hon>div,#numbers h2,#nums>div,#next h2,#next li,#faq h2,.end h2,.end p,.end .go').forEach(x=>{const s=[...x.parentNode.children].indexOf(x);x.classList.add('up');x.style.setProperty('--d',Math.min(.12,s*.04)+'s');io.observe(x)});
