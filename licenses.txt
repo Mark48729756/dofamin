@@ -1,4 +1,4 @@
-Lithium (lithium.gguf) это дообученная часть (LoRA) к модели Qwen3.5-4B. Изменения: студия Heliotropic.
+Lithium (lithium-1.gguf) это изменённая версия модели Qwen3.5-4B: дообучена, слита в один файл и сжата. Изменения: студия Heliotropic.
 Qwen3.5-4B: https://huggingface.co/Qwen/Qwen3.5-4B, лицензия Apache 2.0, её текст ниже.
 
 Приложение скачивает и запускает llama.cpp: https://github.com/ggml-org/llama.cpp, лицензия MIT.

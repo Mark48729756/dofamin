@@ -90,8 +90,8 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--card);co
 <a class="pick" href="files/Dofamin-Mac.zip" download><b>Mac</b><span>M1 и новее. Чат и код, без управления компьютером. Не проверяли</span></a></div>
 <p>Модель приложение скачает само при первом запуске. Windows и Mac могут предупредить о неизвестном издателе: у приложения нет платной подписи.</p><!--/app--></dialog>
 <dialog id="d-model" aria-labelledby="t2"><div class="dh"><h2 id="t2">Модель Lithium</h2><button data-x aria-label="Закрыть">✕</button></div><!--model-->
-<a class="pick" href="files/lithium.gguf" download><b>lithium.gguf</b><span>Обученная часть, 49 МБ. Вместе с основой модель занимает 2,8 ГБ</span></a>
-<p>С приложением Дофамин этот файл отдельно не нужен: оно скачает и его, и основу на 2,7 ГБ само.</p><!--/model--></dialog>
+<a class="pick" href="https://huggingface.co/macospowerpoi/Lithium/resolve/main/lithium-1.gguf?download=true"><b>lithium-1.gguf</b><span>Вся модель одним файлом, 2,8 ГБ, лежит на Hugging Face</span></a>
+<p>С приложением Дофамин качать её отдельно не нужно, оно сделает это само. Файл пригодится, если запускаешь модели через llama.cpp: <code>llama-server -m lithium-1.gguf --jinja</code>.</p><!--/model--></dialog>
 <script>
 {const $=i=>document.getElementById(i),home=/^(127\.0\.0\.1|localhost)$/.test(location.hostname),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* кнопки */
