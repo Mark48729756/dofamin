@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Lithium и Дофамин</title>
+<meta name="claude:search" content="Сайт модели ИИ Lithium и приложения «Дофамин» от студии Heliotropic. На первом экране живая трёхмерная галактика: звёзды расступаются под курсором. Ниже анимированные рисунки про разговор, код и управление компьютером, честный рассказ о том, что пока не получается, графики и вопросы. С главной можно взять модель и приложение для Windows, Linux и Mac.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="logos/dopamine/mark.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Serif4;font-weight:400;font-display:swap;src:url(fonts/serif-latin-400.woff2) format("woff2")}
+@font-face{font-family:Serif4;font-weight:400;font-display:swap;src:url(fonts/serif-cyrillic-400.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Serif4;font-weight:600;font-display:swap;src:url(fonts/serif-latin-600.woff2) format("woff2")}
+@font-face{font-family:Serif4;font-weight:600;font-display:swap;src:url(fonts/serif-cyrillic-600.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+:root{color-scheme:light dark;--bg:light-dark(#FAF9F5,#141413);--ink:light-dark(#141413,#FAF9F5);--dim:light-dark(#5f5d55,#b3b0a6);--line:light-dark(#dedbd0,#3a3934);--soft:light-dark(#efece2,#21201e);--card:light-dark(#fff,#1c1b1a);--clay:#D97757;--link:light-dark(#a8482a,#e99a7f);
+--night:#0d090b;--star:#fbeee0;--red:#c42a47;--plum:#2b131f;--serif:Serif4,"Source Serif 4",Georgia,"Noto Serif",serif;--sans:Inter,"Segoe UI Variable Text","Segoe UI","Noto Sans",system-ui,Roboto,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:84px}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:clip}
+a{color:inherit}img{display:block;max-width:100%;height:auto}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid var(--clay);outline-offset:3px;border-radius:6px}
+.w{max-width:1160px;margin:0 auto;padding:0 max(20px,4vw)}
+header{position:sticky;top:0;z-index:5;background:var(--night);color:var(--star)}header .w{display:flex;align-items:center;gap:30px;height:68px}
+.lg{display:block;width:158px;aspect-ratio:1117/231;flex:none;background:url(logos/dopamine/logo-dark.svg) center/contain no-repeat}
+nav{display:flex;gap:26px;flex:1}nav a{text-decoration:none;color:#c9b8ae;padding:10px 0;font-size:16px}nav a:hover{color:var(--star)}header .go,.hero .go{background:var(--star);color:var(--night)}header .go:hover,.hero .go:hover{background:#fff;color:var(--night)}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:11px;background:var(--ink);color:var(--bg);font-weight:600;font-size:16px;text-decoration:none;white-space:nowrap}.go:hover{background:var(--link);color:light-dark(#fff,#141413)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.018em;text-wrap:balance;margin:0}
+h1{font-size:clamp(46px,8.2vw,98px);line-height:.99;letter-spacing:-.034em}h2{font-size:clamp(32px,4.4vw,50px);line-height:1.08}h3{font-size:25px;line-height:1.2}
+.hero{position:relative;background:var(--night);color:var(--star);height:calc(100svh - 68px);min-height:560px;max-height:980px;overflow:hidden;touch-action:pan-y}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 62% 58% at 12% 100%,#0d090bd9 20%,#0d090b00)}@media(max-width:860px){.hero::after{background:linear-gradient(#0d090b00 45%,#0d090be0 74%)}}
+.hero .w{z-index:1;position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:clamp(34px,6vh,72px);pointer-events:none}.hero .w>*{max-width:33em}.hero a,.hero button{pointer-events:auto}
+.hero h1{font-size:clamp(68px,13vw,176px);line-height:.88;letter-spacing:-.045em;margin-left:-.04em}.hero p{margin:22px 0 26px;font-size:clamp(18px,1.6vw,21px);line-height:1.5;color:#eadacd;text-shadow:0 0 18px #0d090b,0 0 6px #0d090b}
+.two{display:flex;flex-wrap:wrap;gap:12px}.hero .go{min-height:54px;padding:0 28px;font-size:17px}.hero .go+.go{background:#0d090bb3;color:var(--star);box-shadow:inset 0 0 0 1.5px #fbeee080}.hero .go+.go:hover{background:var(--star);color:var(--night)}
+section{padding-block:clamp(64px,9vw,120px)}section>.w>p,.lead{font-size:19px;color:var(--dim);max-width:36em;margin:16px 0 0}
+.tone{background:var(--soft)}
+.ch{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(28px,5vw,76px);align-items:center;margin-top:clamp(40px,6vw,76px)}.ch:nth-of-type(even)>svg{order:2}
+.ch svg{display:block;width:100%;height:auto;border-radius:26px}.ch img{width:42px;height:auto;margin-bottom:16px}.ch h3{font-size:clamp(28px,3vw,38px);line-height:1.1}.ch p{margin:14px 0 0;color:var(--dim);font-size:18px;max-width:30em}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:44px 0 0;padding:0;list-style:none}.steps li{padding:26px 28px 0 0;border-top:2px solid var(--ink)}.steps li+li{padding-left:0}.steps b{display:block;font:600 23px/1.25 var(--serif);margin-bottom:8px}.steps span{color:var(--dim)}
+.clay{background:var(--clay);color:#141413}.clay h2{max-width:15em}.clay p{color:#141413!important}
+.hon{display:grid;grid-template-columns:1fr 1fr;gap:0 64px;margin-top:46px}.hon h3{padding-bottom:16px}.hon ul{list-style:none;margin:0;padding:0}.hon li{padding:15px 0;border-top:1px solid #14141340}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:56px 64px;margin-top:46px}.nums p{color:var(--dim);margin:8px 0 20px}.row{margin:0 0 15px}.row div{display:flex;justify-content:space-between;gap:14px;font-size:16px}.row b{flex:none;font-variant-numeric:tabular-nums}.row i{display:block;height:12px;margin-top:6px;border-radius:0 4px 4px 0;background:light-dark(#b9b5a7,#5c5a52)}.row.me i{background:var(--clay)}.row.me div{font-weight:650}.src{font-size:14.5px!important}
+.way{list-style:none;margin:44px 0 0;padding:0}.way li{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 40px;padding:26px 0;border-top:1px solid var(--line)}.way b{font:600 25px/1.25 var(--serif)}.way p{margin:0;color:var(--dim);max-width:40em}.way li:first-child b{color:var(--link)}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:20px 0;font:600 21px/1.3 var(--serif)}details p{margin:0 0 22px;color:var(--dim);max-width:44em}
+.end{text-align:center}.end .w>*{margin-inline:auto}.end p{margin-bottom:28px!important}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--dim);font-size:15px}footer small{flex-basis:100%;font-size:13px}footer .w{display:flex;gap:12px 30px;justify-content:space-between;flex-wrap:wrap}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);padding:28px;width:min(560px,calc(100vw - 32px))}dialog::backdrop{background:#141413b3}.dh{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px}.dh h2{font-size:29px}.dh button{width:44px;height:44px;border-radius:10px;font-size:22px;color:var(--dim)}.dh button:hover{background:var(--soft)}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}.picks .pick{margin:0}#d-app{width:min(760px,calc(100vw - 32px))}.pick{display:block;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:12px}.pick:hover{border-color:var(--clay);background:var(--soft)}.pick b{display:block;font-size:18px}.pick span{color:var(--dim);font-size:15.5px}dialog>p{font-size:15px;color:var(--dim);margin:16px 0 0}
+@media(max-width:860px){nav{display:none}header .w{justify-content:space-between}.ch,.hon,.nums{grid-template-columns:minmax(0,1fr)}.hon ul+h3,.hon div+div{margin-top:38px}.steps{grid-template-columns:minmax(0,1fr);gap:26px}.steps li{padding:18px 0 0}.way li{grid-template-columns:minmax(0,1fr)}.ch:nth-of-type(even)>svg{order:0}.hero .go{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="w"><a href="#top" class="lg" role="img" aria-label="Dopamine, в начало"></a><nav aria-label="Разделы"><a href="#app">Приложение</a><a href="#honest">Честно</a><a href="#numbers">Цифры</a><a href="#next">Дальше</a><a href="#faq">Вопросы</a></nav><button class="go" data-app>Скачать</button></div></header>
+<main id="top">
+<div class="hero" id="hero"><canvas id="sky" role="img" aria-label="Галактика из десятков тысяч звёзд. Они расступаются под курсором"></canvas>
+<div class="w"><h1>Lithium</h1><p>Наша модель ИИ. Она живёт прямо на твоём компьютере: без подписки и лимитов, а после установки и без интернета.</p><div class="two"><button class="go" data-model>Скачать модель</button><button class="go" data-app>Скачать приложение</button></div></div></div>
+
+<section id="app"><div class="w"><h2>Lithium думает, Дофамин делает</h2><p>Lithium — это модель. Дофамин — приложение, в котором она разговаривает, пишет код и управляет компьютером.</p>
+<div class="ch"><svg id="a-chat" viewBox="0 0 640 440" role="img" aria-label="Спутанная линия внутри облачка речи распутывается в ровные строки"></svg><div><img src="logos/dopamine-chat/mark.svg" width="42" height="43" alt=""><h3>Приходишь с клубком в голове</h3><p>Задаёшь вопрос как есть, хоть с опечатками. Дофамин распутывает: объясняет, пишет тексты, помогает с учёбой. Можно приложить файл или картинку.</p></div></div>
+<div class="ch"><svg id="a-code" viewBox="0 0 640 440" role="img" aria-label="Между угловыми скобками сломанная строка кода вынимается и заменяется целой"></svg><div><img src="logos/dopamine-code/mark.svg" width="42" height="43" alt=""><h3>Находит строку, которая всё ломает</h3><p>Открываешь папку проекта, он читает код и предлагает правку. Ты видишь её до того, как она внесена, и можешь вернуть всё как было.</p></div></div>
+<div class="ch"><svg id="a-desk" viewBox="0 0 640 440" role="img" aria-label="Большая стрелка мыши открывает окно, заполняет поле и нажимает кнопку"></svg><div><img src="logos/dopamine/mark.svg" width="42" height="43" alt=""><h3>Берёт мышь, если разрешишь</h3><p>В Linux и Windows Дофамин сам открывает программы, нажимает, печатает и перетаскивает. Разрешаешь один шаг или всю задачу.</p><p>Остановить можно клавишей Esc: в Windows и Linux с X11 она сработает в любой программе. Если в Linux у тебя Wayland, сначала открой окно Дофамина.</p></div></div>
+</div></section>
+
+<section class="clay" id="honest"><div class="w"><h2>Честно о том, что есть сейчас</h2><p>Lithium не самая умная модель в мире. Вот как дела на самом деле.</p>
+<div class="hon"><div><h3>Уже получается</h3><ul><li>Отвечать на вопросы, писать тексты, помогать с учёбой</li><li>Читать проект, править код и запускать команды</li><li>Самому открыть программу, напечатать текст и нажать кнопку: в нашей проверке справился</li><li>Работать без интернета, подписки и лимита сообщений</li></ul></div>
+<div><h3>Пока не получается</h3><ul><li>Быть на уровне больших моделей: Lithium маленькая и чаще ошибается</li><li>Быстро управлять компьютером: без видеокарты простое задание заняло около 4 минут</li><li>Уверенно управлять компьютером в Windows: это новая функция, на настоящем ПК её ещё не проверяли</li><li>Понимать голос</li></ul></div></div>
+<p>И ещё: мы не создавали модель с нуля, а взяли открытую и дообучили её.</p></div></section>
+
+<section id="numbers"><div class="w"><h2>Маленькая модель, честные цифры</h2><p>Слева то, что мы проверили сами. Справа лидеры, чтобы было видно, куда расти.</p>
+<div class="nums" id="nums"></div></div></section>
+
+<section id="next" class="tone"><div class="w"><h2>Наша эра только начинается</h2><p>Сегодня это маленькая модель и небольшое приложение. Дальше идём по шагам и без громких обещаний.</p>
+<ol class="way"><li><b>Сейчас</b><p>Вторая Lithium: меньше выдумывает и увереннее в терминале. Дофамин ищет в интернете и сам решает, о чём спросить.</p></li><li><b>На очереди</b><p>Больше программирования: чинить ошибки по кругу и собирать большие программы по частям.</p></li><li><b>Потом</b><p>Быстрее и точнее управлять компьютером, проверить всё на Mac.</p></li></ol></div></section>
+
+<section id="faq"><div class="w"><h2 style="margin-bottom:34px">Вопросы</h2>
+<details open><summary>Это правда бесплатно и без лимитов?</summary><p>Да. Модель работает на твоём ПК, поэтому платить некому и сообщения никто не считает. Ограничивает только железо: от него зависят скорость ответа и длина разговора, которую модель помнит.</p></details>
+<details><summary>Какой нужен компьютер?</summary><p>Windows 10 и 11, 64-битный Linux или Mac, около 4 ГБ свободного места. Версию для Mac мы ещё не проверяли. Лучше с видеокартой от 4 ГБ: без неё тоже работает, но медленнее. При первом запуске скачается около 3 ГБ, для управления компьютером ещё 0,7 ГБ.</p></details>
+<details><summary>Куда уходят мои файлы и переписка?</summary><p>Никуда. Модель работает на твоём ПК, переписка хранится там же. Если включён глобус, текст вопроса, которому нужен поиск, уходит в DuckDuckGo и Википедию. Поиск можно выключить одной кнопкой.</p></details>
+<details><summary>Это Claude или ChatGPT?</summary><p>Нет. Дофамин — отдельный проект студии Heliotropic и не связан с Anthropic или OpenAI.</p></details>
+<details><summary>Можно ли ему доверять?</summary><p>Как способному новичку: он помогает, но важное нужно проверять. Почту, оплату и удаление файлов лучше пока делать самому.</p></details></div></section>
+
+<section class="end" style="padding-top:0"><div class="w"><h2>Начни вместе с нами</h2><p>Первая версия никогда не бывает лучшей. Зато потом можно сказать, что ты был здесь с самого начала.</p><button class="go" data-app>Скачать приложение</button></div></section>
+</main>
+<footer><div class="w"><span>Lithium и Дофамин. Сделано в Heliotropic.</span><span>Может ошибаться, важное проверяй.</span><small>Сделано на базе открытой модели Qwen3.5-4B.</small></div></footer>
+<dialog id="d-app" aria-labelledby="t1"><div class="dh"><h2 id="t1">Приложение Дофамин</h2><button data-x aria-label="Закрыть">✕</button></div><!--app--><div class="picks">
+<a class="pick" href="files/Dofamin-Windows-x64.zip" download><b>Windows</b><span>10 и 11, обычный ПК или ноутбук</span></a>
+<a class="pick" href="files/Dofamin-Windows-ARM.zip" download><b>Windows на ARM</b><span>Ноутбуки на Snapdragon. Не проверяли</span></a>
+<a class="pick" href="files/dofamin_0.18_amd64.deb" download><b>Linux, .deb</b><span>Debian, Ubuntu, Mint</span></a>
+<a class="pick" href="files/dofamin_0.18_arm64.deb" download><b>Linux на ARM, .deb</b><span>Raspberry Pi 5 и похожие, от 8 ГБ памяти. Запускали в эмуляторе</span></a>
+<a class="pick" href="files/Dofamin-Linux.tar.gz" download><b>Другой Linux</b><span>Fedora, Arch и остальные: распакуй и запусти install.sh</span></a>
+<a class="pick" href="files/Dofamin-Mac.zip" download><b>Mac</b><span>M1 и новее. Чат и код, без управления компьютером. Не проверяли</span></a></div>
+<p>Модель приложение скачает само при первом запуске. Windows и Mac могут предупредить о неизвестном издателе: у приложения нет платной подписи.</p><!--/app--></dialog>
+<dialog id="d-model" aria-labelledby="t2"><div class="dh"><h2 id="t2">Модель Lithium</h2><button data-x aria-label="Закрыть">✕</button></div><!--model-->
+<a class="pick" href="files/lithium.gguf" download><b>lithium.gguf</b><span>Обученная часть, 49 МБ. Вместе с основой модель занимает 2,8 ГБ</span></a>
+<p>С приложением Дофамин этот файл отдельно не нужен: оно скачает и его, и основу на 2,7 ГБ само.</p><p>Запускаешь модели без нас? Это LoRA к Qwen3.5-4B, в llama.cpp она подключается ключом <code>--lora</code>.</p><!--/model--></dialog>
+<script>
+{const $=i=>document.getElementById(i),home=/^(127\.0\.0\.1|localhost)$/.test(location.hostname),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* кнопки */
+for(const k of['app','model'])document.querySelectorAll(`[data-${k}]`).forEach(b=>{if(home&&k==='app')b.textContent='Открыть чат';b.onclick=()=>home&&k==='app'?location.href='app.html':$('d-'+k).showModal()});
+if(home)document.querySelector('.hero [data-model]').hidden=true;
+document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d||'x'in e.target.dataset)d.close()});
+const N=[{h:'Lithium',p:'Наши проверки: команды и код выполнялись по-настоящему',r:[['Терминал, 24 задачи',92,1],['Код, 24 задачи HumanEval',67,1],['Знания, 80 вопросов MMLU-Pro',41,1]],s:'Считали сами на сжатой модели из приложения, без рассуждения. Заданий мало, поэтому это примерная оценка.'},
+{h:'Флагманы',p:'Другой и намного более тяжёлый тест, Terminal-Bench 4.1',r:[['GPT-6.3 Astra',67.3],['Claude Fable 5.2',65.8],['Claude Opus 5.5',65.8],['Gemini 4 Neon',61.2]],s:'Страница запуска GPT-6.3 Astra. С нашими проверками слева эти числа сравнивать нельзя: Lithium в Terminal-Bench не участвовала и была бы далеко позади.'}];
+$('nums').innerHTML=N.map(n=>`<div><h3>${n.h}</h3><p>${n.p}</p>${n.r.map(([a,v,m])=>`<div class="row ${m?'me':''}"><div><span>${a}</span><b>${String(v).replace('.',',')}%</b></div><i style="width:${v}%"></i></div>`).join('')}<p class="src">${n.s}</p></div>`).join('')
+
+/* рисуем, только пока видно */
+const play=(el,frame,still)=>{let on=false,raf=0,t0=0,was=0;const go=t=>{raf=0;if(!on||document.hidden)return;t0=t0||t;was=t-t0;frame(was/1000);raf=requestAnimationFrame(go)};
+  const wake=()=>{if(on&&!raf&&!calm&&!document.hidden){t0=0;const k=was;raf=requestAnimationFrame(t=>{t0=t-k;go(t)})}};
+  const seen=new IntersectionObserver(e=>{on=e.at(-1).isIntersecting;wake()},{rootMargin:'80px'});seen.observe(el);document.addEventListener('visibilitychange',wake);frame(still)};
+const ease=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2,seg=(t,a,b)=>ease(Math.min(1,Math.max(0,(t-a)/(b-a)))),mix=(a,b,k)=>a+(b-a)*k;
+const RED='#c42a47',CLAY='#D97757',CREAM='#fbeee0',PLUM='#2b131f',SAND='#efc9a4';
+
+/* разговор: клубок становится строками */
+{const el=$('a-chat'),N=260,rows=4;el.innerHTML=`<path fill="${CLAY}" d="M0 0h640v440H0z"/><path fill="#b95538" d="M236 398c-14 20-40 34-72 38 18-14 28-32 28-52z"/><rect x="104" y="50" width="446" height="346" rx="92" fill="#b95538"/><path fill="${CREAM}" d="M222 380c-14 20-40 34-72 38 18-14 28-32 28-52z"/><rect x="90" y="34" width="446" height="346" rx="92" fill="${CREAM}"/><circle cx="552" cy="66" r="40" fill="${PLUM}" id="c-dot"/><path id="c-line" fill="none" stroke="${PLUM}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const line=el.querySelector('#c-line'),dot=el.querySelector('#c-dot');
+  const neat=u=>{const w=300,x0=163,r=30,y0=112,h=62,L=w+Math.PI*r,s=u*(rows*L-Math.PI*r),n=Math.min(rows-1,Math.floor(s/L)),q=s-n*L,right=n%2===0,y=y0+n*h;
+    if(q<=w)return[right?x0+q:x0+w-q,y];const a=(q-w)/r;return[(right?x0+w:x0)+(right?1:-1)*Math.sin(a)*r,y+h/2-Math.cos(a)*h/2]};
+  play(el,t=>{const c=t%9,k=c<2.6?0:c<5?ease((c-2.6)/2.4):c<7.6?1:1-ease((c-7.6)/1.4);let d='';
+    for(let i=0;i<N;i++){const u=i/(N-1),a=u*Math.PI*2,q=Math.min(1,Math.max(0,k*1.6-u*.6)),e=q*q*(3-2*q),w=t*.5,
+      x=313+118*Math.sin(3*a+w)+46*Math.sin(8*a-w*1.3),y=206+92*Math.sin(4*a+w*.7+1)+36*Math.cos(9*a+w),[nx,ny]=neat(u);d+=(i?'L':'M')+mix(x,nx,e).toFixed(1)+' '+mix(y,ny+3*Math.sin(t*2+u*9)*e,e).toFixed(1)}
+    line.setAttribute('d',d);dot.setAttribute('r',40+5*Math.sin(t*2.2)+10*Math.sin(Math.PI*seg(c,4.6,5.4)));dot.setAttribute('fill',k>.97?RED:PLUM)},6)}
+
+/* код: сломанная строка уходит, целая встаёт на место */
+{const el=$('a-code'),B=[[232,96,120],[256,146,150],[256,196,172],[256,246,96],[232,296,64]];
+  el.innerHTML=`<path fill="${PLUM}" d="M0 0h640v440H0z"/><circle cx="556" cy="70" r="150" fill="#3b1c2b"/><path id="k-l" fill="none" stroke="${CLAY}" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" d="M156 104 56 216l100 112"/><path id="k-r" fill="none" stroke="${CLAY}" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" d="m484 104 100 112-100 112"/>`+
+  B.map(([x,y,w],i)=>`<g class="bar"><rect x="${x}" y="${y}" width="${w}" height="28" rx="14" fill="${i%2?SAND:CREAM}"/></g>`).join('')+`<g id="k-bad"><path fill="${RED}" d="M270 196h58l-14 14 16 14h-60a14 14 0 0 1 0-28zM352 196h50a14 14 0 0 1 0 28h-46l-16-13z"/></g><g id="k-new"><rect x="256" y="196" width="172" height="28" rx="14" fill="${CREAM}"/><path id="k-ok" fill="none" stroke="${PLUM}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="30 99" d="m396 210 6 6 12-13"/></g>`;
+  const q=i=>el.querySelector(i),bars=[...el.querySelectorAll('.bar')];bars[2].remove();
+  play(el,t=>{const c=t%8,o=seg(c,1.6,2.8),n=seg(c,3,4.1),back=seg(c,7.2,7.9),open=Math.sin(Math.PI*Math.min(1,Math.max(0,(c-1.4)/3)))*16;
+    q('#k-l').setAttribute('transform',`translate(${-open} 0)`);q('#k-r').setAttribute('transform',`translate(${open} 0)`);
+    bars.forEach((b,i)=>b.setAttribute('transform',`translate(${(6*Math.sin(t*1.1+i*1.4)).toFixed(2)} 0)`));
+    const shake=c<1.6?Math.sin(t*34)*2.6*(c>.5?1:0):0;q('#k-bad').setAttribute('transform',`translate(${shake} ${o*o*330}) rotate(${o*38} 340 210)`);q('#k-bad').style.opacity=c>2.9&&back<.5?0:1;if(back>0&&back>=.5)q('#k-bad').setAttribute('transform','');
+    q('#k-new').setAttribute('transform',`translate(0 ${mix(-270,0,n)-back*270})`);q('#k-ok').setAttribute('stroke-dashoffset',36*(1-seg(c,4.2,4.8)))},6)}
+
+/* компьютер: стрелка открывает окно, заполняет поле, нажимает кнопку */
+{const el=$('a-desk');el.innerHTML=`<path fill="${SAND}" d="M0 0h640v440H0z"/><path fill="#e2ad80" d="M0 330c150-60 330-50 640 14v96H0z"/><g id="m-ic"><rect x="62" y="58" width="78" height="78" rx="20" fill="${RED}"/><path d="M84 90h34M84 106h22" stroke="${CREAM}" stroke-width="7" stroke-linecap="round"/></g><rect x="62" y="160" width="78" height="78" rx="20" fill="${CLAY}"/><circle cx="101" cy="199" r="16" fill="${SAND}"/>
+<g id="m-win"><rect x="212" y="74" width="356" height="288" rx="24" fill="#c98f63"/><rect x="200" y="60" width="356" height="288" rx="24" fill="${CREAM}"/><path fill="${PLUM}" d="M224 60h308a24 24 0 0 1 24 24v22H200V84a24 24 0 0 1 24-24z"/><circle cx="228" cy="83" r="7" fill="${CLAY}"/><rect x="232" y="138" width="292" height="104" rx="14" fill="#fff"/><g stroke="${PLUM}" stroke-width="10" stroke-linecap="round"><path id="m-t1" d="M254 168h240" stroke-dasharray="240 500"/><path id="m-t2" d="M254 194h204" stroke-dasharray="204 500"/><path id="m-t3" d="M254 220h126" stroke-dasharray="126 500"/></g><rect id="m-b" x="388" y="270" width="136" height="48" rx="24" fill="${CLAY}"/><path id="m-ok" d="m440 294 11 11 21-23" fill="none" stroke="${CREAM}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="50 99"/><path id="m-w" d="M424 294h64" stroke="${CREAM}" stroke-width="8" stroke-linecap="round"/></g>
+<circle id="m-r" fill="none" stroke="${PLUM}" stroke-width="5"/><path id="m-c" fill="${PLUM}" stroke="${CREAM}" stroke-width="7" stroke-linejoin="round" d="M0 0v84l22-20 16 36 20-9-16-35 30-3z"/>`;
+  const q=i=>el.querySelector(i),P=[[520,390,0],[106,100,1.3],[300,190,3.2],[456,298,5.9],[520,390,8]];
+  play(el,t=>{const c=t%9;let x=P[0][0],y=P[0][1];for(let i=1;i<P.length;i++){const k=seg(c,P[i][2]-(i===4?.9:1),P[i][2]);x=mix(x,P[i][0],k);y=mix(y,P[i][1],k)}
+    const hits=[1.4,3.3,6],h=hits.find(v=>c>=v&&c<v+.6),press=hits.some(v=>c>v-.05&&c<v+.16)?.88:1;
+    q('#m-c').setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${press})`);
+    const r=q('#m-r');if(h){const k=(c-h)/.6;r.setAttribute('cx',x);r.setAttribute('cy',y);r.setAttribute('r',8+46*k);r.style.opacity=1-k}else r.style.opacity=0;
+    const w=seg(c,1.5,2.1)-seg(c,8.2,8.7);q('#m-win').setAttribute('transform',`translate(${mix(101,0,w)} ${mix(97,0,w)}) scale(${Math.max(.001,w)})`);q('#m-win').style.opacity=w>.02?1:0;
+    const line=(id,l,a,b)=>q(id).setAttribute('stroke-dashoffset',l+12-(l+12)*Math.min(1,Math.max(0,(c-a)/(b-a))));line('#m-t1',240,3.5,4.1);line('#m-t2',204,4.1,4.6);line('#m-t3',126,4.6,4.95);
+    q('#m-b').setAttribute('fill',c>6?RED:CLAY);q('#m-w').style.opacity=c>6?0:1;q('#m-ok').setAttribute('stroke-dashoffset',60*(1-seg(c,6.1,6.6)));q('#m-ok').style.opacity=c>6.1?1:0},6.9)}
+
+/* галактика: частицы живут на видеокарте, курсор раздвигает их и оставляет след */
+{const cv=$('sky'),hero=$('hero'),phone=innerWidth<700,N=phone?34000:82000,D=N*.035|0,TR=12;
+  const rnd=(s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(7),gauss=()=>(rnd()+rnd()+rnd()+rnd()-2)/2;
+  /* r, угол, высота, размер | оттенок, яркость, фаза, туман ли */
+  const a=new Float32Array(N*8);for(let i=0;i<N;i++){const fog=i<D,core=!fog&&rnd()<.24,far=!fog&&!core&&rnd()<.07,disc=!core&&!far&&rnd()<(fog?.2:.27);let r=core?Math.abs(gauss())*.5:.12+Math.pow(rnd(),.72)*1.5;if(far)r=1.2+rnd()*2.2;
+    const arm=(rnd()*2|0)*Math.PI+(rnd()<.28?Math.PI/2:0),wide=(fog?.5:.36)/(.55+r*.55);let an=arm+Math.log(r+.09)*2.35+gauss()*wide*(rnd()<.2?2.6:1);if(core||far||disc)an=rnd()*6.2832;
+    const z=core?gauss()*.22*(1-Math.min(1,r*1.2)):far?gauss()*1.1:gauss()*(.055+.03*r);a.set([r,an,z,fog?30+rnd()*52:Math.pow(rnd(),9)*5.2+.95,Math.min(1,Math.max(0,r/1.45+gauss()*.3)),fog?.012+rnd()*.016:.25+rnd()*.75,rnd()*6.28,fog?1:0],i*8)}
+  const VS=`precision highp float;attribute vec4 A,B;uniform float T,Z;uniform vec2 V,P,O,PX;uniform vec3 C[${TR}];uniform vec2 W[${TR}];varying vec4 K;varying float F;
+void main(){float r=A.x,an=A.y+T*.05/(r+.35);vec3 p=vec3(cos(an)*r,A.z,sin(an)*r);p.y+=.02*sin(T*.7+B.z+r*4.);float lit=0.;
+for(int i=0;i<${TR};i++){vec2 d=p.xz-C[i].xy;float g=C[i].z*exp(-dot(d,d)*11.);vec2 n=d/(length(d)+.06);p.xz+=n*g*.2+W[i]*g*1.1+vec2(-n.y,n.x)*g*.05;p.y+=g*.17*sin(B.z*3.+T);lit+=g;}
+vec3 q=vec3(p.x,p.y*sin(1.02)-p.z*cos(1.02),p.y*cos(1.02)+p.z*sin(1.02));float ro=-.36;q.xy=mat2(cos(ro),-sin(ro),sin(ro),cos(ro))*q.xy;float dep=Z-q.z;vec2 s=(q.xy*2.1+P*(.06+.05*q.z))/dep;gl_Position=vec4(s*V+O,0.,1.);
+float tw=.78+.22*sin(T*(1.+B.z*.4)+B.z*9.);gl_PointSize=A.w*(B.w>.5?PX.x*3.:PX.y*(1.+lit*.35))*2.9/dep;
+vec3 c=mix(vec3(1.,.93,.82),vec3(.96,.52,.29),smoothstep(.05,.5,B.x));c=mix(c,vec3(.78,.13,.16),smoothstep(.42,.95,B.x));if(fract(B.z*7.)>.9)c=vec3(.86,.9,1.);
+K=B.w>.5?vec4(c,B.y/(1.+lit*2.2)):vec4(c+lit*.18,B.y*tw*(1.+lit*.3));F=B.w;}`;
+  const FS=`precision mediump float;varying vec4 K;varying float F;void main(){float d=length(gl_PointCoord-.5)*2.;float a=F>.5?pow(max(0.,1.-d),1.7):smoothstep(1.,.15,d);gl_FragColor=vec4(K.rgb*K.a*a,1.);}`;
+  const g=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'high-performance'});let ok=false,pr=0;
+  const start=()=>{const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS)&&!g.isContextLost())throw new Error(g.getShaderInfoLog(o));return o};
+    pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,VS));g.attachShader(pr,sh(g.FRAGMENT_SHADER,FS));g.linkProgram(pr);g.useProgram(pr);
+    g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,a,g.STATIC_DRAW);for(const[n,o]of[['A',0],['B',16]]){const l=g.getAttribLocation(pr,n);g.enableVertexAttribArray(l);g.vertexAttribPointer(l,4,g.FLOAT,false,32,o)}
+    g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);g.clearColor(13/255,9/255,11/255,1);ok=true};
+  if(g){try{start()}catch(e){console.warn(e.message)}cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false});cv.addEventListener('webglcontextrestored',start)}
+  const Z=3.1,off=()=>wide?[.2,.1]:[.08,.3];let wide=true,vx=1,vy=1,dpr=1,mx=0,my=0,sx=0,sy=0,inside=false,last=null;const tr=Array.from({length:TR},()=>[0,0,0,0,0]);let head=0;
+  const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;dpr=Math.min(devicePixelRatio||1,phone?2:1.6);cv.width=w*dpr;cv.height=h*dpr;const as=w/h;wide=as>1.05;vy=Math.min(1.75,1.3*as);vx=vy/as};
+  /* курсор на плоскости диска: идём от точки экрана лучом до y=0 */
+  const plane=(nx,ny)=>{const[ox,oy]=off(),X=(nx-ox)/vx/2.1,Y=(ny-oy)/vy/2.1,c=Math.cos(-.36),s=Math.sin(-.36);const ux=c*X-s*Y,uy=s*X+c*Y,cs=Math.cos(1.02),sn=Math.sin(1.02);
+    /* qy=-z*cs, qz=z*sn, q.xy=u*(Z-qz) */const z=-uy*Z/(cs-uy*sn),dep=Z-z*sn;return[ux*dep,z]};
+  hero.addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect(),nx=(e.clientX-b.left)/b.width*2-1,ny=1-(e.clientY-b.top)/b.height*2;mx=nx;my=ny;inside=true},{passive:true});hero.addEventListener('pointerleave',()=>{inside=false;last=null});
+  hero.addEventListener('pointerup',e=>{if(e.pointerType==='touch'){inside=false;last=null}});
+  let pt=0;const draw=t=>{if(!ok){if(!g&&!pt)flat();pt=1;return}const dt=Math.min(.05,Math.max(0,t-pt));pt=t;sx+=((inside?mx:0)-sx)*Math.min(1,dt*2.4);sy+=((inside?my:0)-sy)*Math.min(1,dt*2.4);
+    for(const q of tr)q[2]*=Math.exp(-dt*1.5);
+    if(inside){const c=plane(mx,my);if(Math.abs(c[0])<4&&Math.abs(c[1])<4){const h=tr[head];if(!last){last=c;h.splice(0,5,c[0],c[1],0,0,0)}const dx=c[0]-last[0],dy=c[1]-last[1],l=Math.hypot(dx,dy);
+      if(l>.16){head=(head+1)%TR;const k=Math.min(1,.12/l);tr[head]=[c[0],c[1],h[2]*.75,dx*k,dy*k];last=c;h[2]*=.55}else{h[0]=c[0];h[1]=c[1]}const n=tr[head];n[2]+=(1-n[2])*Math.min(1,dt*5)}}
+    g.viewport(0,0,cv.width,cv.height);g.clear(g.COLOR_BUFFER_BIT);const u=n=>g.getUniformLocation(pr,n);g.uniform1f(u('T'),t+20);g.uniform1f(u('Z'),Z);{const k=vx*cv.clientWidth/1575;g.uniform2f(u('PX'),dpr*k,dpr*Math.sqrt(k))}g.uniform2f(u('V'),vx,vy);g.uniform2f(u('P'),-sx,-sy);g.uniform2f(u('O'),...off());
+    g.uniform3fv(u('C'),new Float32Array(tr.flatMap(q=>q.slice(0,3))));g.uniform2fv(u('W'),new Float32Array(tr.flatMap(q=>q.slice(3))));g.drawArrays(g.POINTS,0,N)};
+  /* без WebGL: неподвижная галактика */
+  const flat=()=>{const c=cv.getContext('2d');if(!c)return;const w=cv.width,h=cv.height;c.fillStyle='#0d090b';c.fillRect(0,0,w,h);c.globalCompositeOperation='lighter';for(let i=D;i<N;i+=3){const r=a[i*8],n=a[i*8+1],x=Math.cos(n)*r,z=Math.sin(n)*r,X=x*.94-z*.18,Y=x*-.35-z*.5,k=a[i*8+4];c.globalAlpha=a[i*8+5]*.8;c.fillStyle=k<.3?'#ffe9cf':k<.65?'#e98a5f':'#c42a47';c.fillRect(w*(.5+X*vx*.34),h*(.43-Y*vy*.34),dpr*1.3,dpr*1.3)}};
+  size();const ro=new ResizeObserver(()=>{size();if(calm)draw(0)});ro.observe(cv);play(cv,draw,0)}
+}
+</script>
+</body>
+</html>

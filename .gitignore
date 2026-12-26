@@ -1,0 +1,7 @@
+out/
+/lithium.gguf
+*.exe
+*.syso
+/dofamin
+/linux/dofamin
+/linux/dofamin-arm64

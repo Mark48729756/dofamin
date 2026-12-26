@@ -1,0 +1,28 @@
+"use strict";
+/* Формулы: небольшой разбор TeX в MathML, который браузер рисует сам. Всё чужое экранируется. */
+const TEX=(()=>{const e=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const OP={cdot:"·",times:"×",div:"÷",pm:"±",mp:"∓",le:"≤",leq:"≤",leqslant:"≤",ge:"≥",geq:"≥",geqslant:"≥",ne:"≠",neq:"≠",approx:"≈",equiv:"≡",sim:"∼",to:"→",rightarrow:"→",Rightarrow:"⇒",implies:"⇒",iff:"⇔",Leftrightarrow:"⇔",in:"∈",notin:"∉",subset:"⊂",cup:"∪",cap:"∩",forall:"∀",exists:"∃",ldots:"…",cdots:"⋯",dots:"…",sum:"∑",prod:"∏",int:"∫",mid:"|",parallel:"∥",perp:"⊥",angle:"∠",triangle:"△",therefore:"∴",colon:":",land:"∧",lor:"∨",neg:"¬",partial:"∂",nabla:"∇"};
+  const ID={alpha:"α",beta:"β",gamma:"γ",delta:"δ",epsilon:"ε",varepsilon:"ε",theta:"θ",lambda:"λ",mu:"μ",nu:"ν",xi:"ξ",pi:"π",rho:"ρ",sigma:"σ",tau:"τ",phi:"φ",varphi:"φ",chi:"χ",psi:"ψ",omega:"ω",eta:"η",zeta:"ζ",kappa:"κ",Gamma:"Γ",Delta:"Δ",Theta:"Θ",Lambda:"Λ",Pi:"Π",Sigma:"Σ",Phi:"Φ",Psi:"Ψ",Omega:"Ω",infty:"∞",circ:"°",emptyset:"∅",varnothing:"∅",hbar:"ℏ",ell:"ℓ",degree:"°"};
+  const FN="sin cos tan tg ctg cot arcsin arccos arctan arctg log ln lg lim max min exp det gcd mod".split(" "),SP={quad:1,qquad:2,",":.17,";":.28,":":.22,"!":0," ":.25};
+  return(src,big)=>{const T=src.match(/\\[A-Za-z]+|\\.|\d+(?:[.,]\d+)*|[А-Яа-яЁё]+|\s+|[^\s]/g)||[];let i=0,deep=0;const peek=()=>{while(i<T.length&&/^\s/.test(T[i]))i++;return T[i]},row=l=>l.length===1?l[0]:`<mrow>${l.join("")}</mrow>`;
+    const raw=()=>{if(peek()!=="{")return T[i++]||"";let d=0,o="";do{const t=T[i++];if(t==="{"&&d++===0||t==="}"&&--d===0)continue;o+=t}while(d>0&&i<T.length);return o};
+    const arg=()=>{const t=peek();if(t===undefined)return"<mrow></mrow>";if(t==="{"){i++;return row(list("}"))}return atom()||"<mrow></mrow>"};
+    const grid=()=>{const kind=raw(),R=[[[]]];while(i<T.length){const t=peek();if(t==="\\end"){i++;raw();break}if(t==="&"){i++;R.at(-1).push([])}else if(t==="\\\\"){i++;R.push([[]])}else if(t===undefined)break;else R.at(-1).at(-1).push(scripts())}
+      const t=`<mtable${/cases|align/.test(kind)?' class="al"':""}>${R.filter(r=>r.some(c=>c.length)).map(r=>`<mtr>${r.map(c=>`<mtd>${row(c)}</mtd>`).join("")}</mtr>`).join("")}</mtable>`,b={cases:["{",""],pmatrix:["(",")"],bmatrix:["[","]"],vmatrix:["|","|"]}[kind];return b?`<mrow><mo>${b[0]}</mo>${t}${b[1]?`<mo>${b[1]}</mo>`:""}</mrow>`:t};
+    function atom(){const t=peek();if(t===undefined)return"";i++;if(t==="{"){return row(list("}"))}if(/^\d/.test(t))return`<mn>${t}</mn>`;if(/^[A-Za-z]$/.test(t))return`<mi>${t}</mi>`;if(/^[А-Яа-яЁё]/.test(t))return`<mtext>${t}</mtext>`;
+      if(t[0]!=="\\"||t==="\\")return`<mo>${e(t==="*"?"·":t==="-"?"−":t)}</mo>`;const c=t.slice(1);
+      if(/^[dt]?frac$/.test(c))return`<mfrac>${arg()}${arg()}</mfrac>`;if(c==="sqrt"){if(peek()==="["){i++;const n=row(list("]"));return`<mroot>${arg()}${n}</mroot>`}return`<msqrt>${arg()}</msqrt>`}
+      if(/^(text|mathrm|mathbf|textbf|textit|operatorname|mathit)$/.test(c))return`<mtext>${e(raw())}</mtext>`;if(c==="boxed")return`<mrow class="bx">${arg()}</mrow>`;if(/^(overline|bar|vec|hat)$/.test(c))return`<mover>${arg()}<mo>${{vec:"→",hat:"^"}[c]||"‾"}</mo></mover>`;
+      if(c==="left"||c==="right"||/^[bB]ig+[lr]?$/.test(c)){const d=peek();i++;return d==="."?"":`<mo>${e((d||"").replace(/^\\/,""))}</mo>`}if(c==="begin")return grid();if(c==="end"){raw();return""}if(c==="\\")return"";
+      if(c in SP)return`<mspace width="${SP[c]}em"></mspace>`;if(OP[c])return`<mo>${OP[c]}</mo>`;if(ID[c])return`<mi mathvariant="normal">${ID[c]}</mi>`;if(FN.includes(c))return`<mi>${c}</mi><mspace width=".12em"></mspace>`;return/^[A-Za-z]/.test(c)?`<mtext>${c}</mtext>`:`<mo>${e(c)}</mo>`}
+    function scripts(){let b=atom(),u,d;for(;;){const t=peek();if(t==="^"&&!u){i++;u=arg()}else if(t==="_"&&!d){i++;d=arg()}else if(t==="'"){i++;b=`<mrow>${b}<mo>′</mo></mrow>`}else break}if(!u&&!d)return b;b=b||"<mrow></mrow>";if(/<\/mi><mspace/.test(b))b=`<mrow>${b}</mrow>`;return u&&d?`<msubsup>${b}${d}${u}</msubsup>`:u?`<msup>${b}${u}</msup>`:`<msub>${b}${d}</msub>`}
+    function list(end){const o=[];if(++deep>40){i=T.length;return o}while(i<T.length){const t=peek();if(t===undefined)break;if(t===end){i++;break}if(t==="}"){i++;continue}o.push(scripts())}deep--;return o}
+    const o=[];while(i<T.length&&peek()!==undefined){if(T[i]==="}"||T[i]==="&"){i++;continue}o.push(scripts())}return`<math${big?' displaystyle="true"':""}>${row(o)}</math>`}})();
+/* одинокий $ это чаще деньги, поэтому формулой считаем только то, что на неё похоже */
+const MATH=/\$\$([^$\n]+?)\$\$|\\\[([^\n]+?)\\\]|\\\(([^\n]+?)\\\)|\$(?=[^\s$])([^$\n]*?[^\s$\\])\$(?!\d)/g;
+const mathy=s=>/[\\^_=+<>≤≥]|^-?\s*\d+([.,]\d+)?$|^[A-Za-z]$|\d\s*[-*/]\s*\d|[a-z]\s*[-*/]/i.test(s)&&!/[А-Яа-яЁё]{3}/.test(s.replace(/\\text\{[^}]*\}/g,""));
+/* строка целиком из формулы, даже если модель забыла знаки доллара */
+const bare=s=>/=/.test(s)&&s.length<90&&/\d/.test(s)&&/^[\sA-Za-z\d().,+\-−*/·×÷=^²³≈≤≥<>%]+$/.test(s)&&!/[A-Za-z]{3}/.test(s)&&!/==|\/\/|\w\(|[<>]=/.test(s);
+const lineOf=l=>{const m=l.trim().match(/^\$\$(.+?)(?:\$\$)?[.,;]?$|^\\\[(.+?)(?:\\\])?$|^\$([^$]+)\$[.,;]?$/);return m?(m[1]||m[2]||m[3]).trim():bare(l)?l.trim():null};
+function formulas(l){const one=t=>{let d=0;for(let i=0;i<t.length;i++){if(/[{(\[]/.test(t[i]))d++;else if(/[})\]]/.test(t[i]))d--;else if(t[i]==="="&&!d)return[t.slice(0,i),t.slice(i+1)]}return null},p=l.map(one);
+  return`<div class="mx">${l.length>1&&p.every(Boolean)?`<div class="eq">${p.map(q=>`<span>${TEX(q[0],1)}</span><span>${TEX("=")}</span><span>${TEX(q[1],1)}</span>`).join("")}</div>`:l.map(t=>`<div>${TEX(t,1)}</div>`).join("")}</div>`}
