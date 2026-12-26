@@ -47,26 +47,25 @@ dialog{border:1px solid var(--line);border-radius:20px;background:var(--card);co
 .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}.picks .pick{margin:0}#d-app{width:min(760px,calc(100vw - 32px))}.pick{display:block;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:12px}.pick:hover{border-color:var(--clay);background:var(--soft)}.pick b{display:block;font-size:18px}.pick span{color:var(--dim);font-size:15.5px}dialog>p{font-size:15px;color:var(--dim);margin:16px 0 0}
 @media(max-width:860px){nav{display:none}header .w{justify-content:space-between}.ch,.hon,.nums{grid-template-columns:minmax(0,1fr)}.hon ul+h3,.hon div+div{margin-top:38px}.steps{grid-template-columns:minmax(0,1fr);gap:26px}.steps li{padding:18px 0 0}.way li{grid-template-columns:minmax(0,1fr)}.ch:nth-of-type(even)>svg{order:0}.hero .go{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-/* кино: сцены на весь экран, прокрутка ведёт камеру. Без скриптов и при «меньше движения» остаётся обычная страница */
+/* кино: сцены складываются стопкой обычной прокруткой, текст не прячется. Без скриптов и при «меньше движения» остаётся обычная страница */
 .t0{margin:0}
-.cine{--top:68px;--full:calc(100svh - var(--top))}
-.cine .shot{height:calc(var(--full)*2.5);background:#fbeee0}.cine .hero{position:sticky;top:var(--top);height:var(--full);min-height:0;max-height:none}
-.cine .hero h1{transform-origin:0 100%}.hero .glow{display:none}.cine .hero .glow{display:block;position:absolute;z-index:2;left:50%;top:50%;width:20vmax;height:20vmax;margin:-10vmax;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,#fbeee0 62%,#fbeee000)}
-.cine .hero canvas{animation:dawn 1.6s ease-out backwards}@keyframes dawn{from{opacity:0}}
-.cine .hero .w>*{animation:rise 1.1s .7s cubic-bezier(.2,.7,.2,1) backwards}.cine .hero .w>p{animation-delay:.9s}.cine .hero .w>.two{animation-delay:1.05s}@keyframes rise{from{opacity:0;translate:0 34px}}
-.cine #app{padding:0;height:calc(var(--full)*6.6);background:#fbeee0}.cine #app>.w{position:sticky;top:var(--top);height:var(--full);max-width:none;padding:0;overflow:hidden;background:#fbeee0}
-.cine .t0,.cine .ch{position:absolute;inset:0;margin:0;padding:clamp(18px,4vh,48px) max(22px,6vw)}
-.cine .t0{display:flex;flex-direction:column;justify-content:center;color:#2b131f}.cine .t0 h2{font-size:clamp(44px,8.6vw,132px);line-height:.98;letter-spacing:-.035em;max-width:9.5em}.cine .t0 p{color:#6d4b50;font-size:clamp(18px,1.7vw,23px)}
-.cine .ch{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);background:var(--c);color:var(--t);visibility:hidden}.cine .ch p{color:inherit;opacity:.86;font-size:clamp(17px,1.5vw,21px)}.cine .ch h3{font-size:clamp(30px,4vw,60px);line-height:1.02;letter-spacing:-.028em}.cine .ch svg{border-radius:0;max-height:min(100%,78svh);overflow:visible}
-.cine .ch2{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
+.cine{--top:68px;--full:calc(100svh - var(--top));scroll-padding-top:var(--top)}
+.cine .shot{height:calc(var(--full)*1.7);background:#fbeee0}.cine .hero{position:sticky;top:var(--top);height:var(--full);min-height:0;max-height:none}
+.cine .hero h1{transform-origin:0 100%}.hero .glow{display:none}.cine .hero .glow{display:block;position:absolute;z-index:2;left:50%;top:50%;width:20vmax;height:20vmax;margin:-10vmax;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,#fbeee0 40%,#fbeee000)}
+.cine .hero canvas{animation:dawn 1.4s ease-out backwards}@keyframes dawn{from{opacity:0}}.cine .hero .w>*{animation:rise .8s .25s cubic-bezier(.2,.7,.2,1) backwards}.cine .hero .w>p{animation-delay:.35s}.cine .hero .w>.two{animation-delay:.45s}@keyframes rise{from{opacity:0;translate:0 22px}}
+.cine #app{padding:0;background:#fbeee0}.cine #app>.w{max-width:none;padding:0}
+.cine .t0,.cine .ch{position:sticky;top:var(--top);min-height:var(--full);margin:0;padding:clamp(24px,5vh,56px) max(22px,7vw)}.cine.flat .t0,.cine.flat .ch{position:relative;top:0}
+.cine .t0{display:flex;flex-direction:column;justify-content:center;background:#fbeee0;color:#2b131f}.cine .t0 h2{font-size:clamp(42px,7.6vw,116px);line-height:1;letter-spacing:-.035em;max-width:9.5em}.cine .t0 p{color:#5a3a40;font-size:clamp(18px,1.6vw,22px)}
+.cine .ch{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);background:var(--c);color:var(--t);overflow:hidden}.cine .ch p{color:inherit;font-size:clamp(17px,1.4vw,20px)}.cine .ch h3{font-size:clamp(30px,3.7vw,56px);line-height:1.04;letter-spacing:-.028em}.cine .ch svg{border-radius:0;max-height:70svh;overflow:visible}
+.cine .ch2{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.cine .ch>div{position:relative;z-index:1}
 .ch1{--c:#D97757;--t:#1c0f0c}.ch2{--c:#2b131f;--t:#fbeee0}.ch3{--c:#efc9a4;--t:#2b131f}.cine .ch1 img,.cine .ch3 img{filter:brightness(0) opacity(.86)}
-.cine #honest{position:relative;z-index:2;margin-top:calc(var(--full)*-1);border-radius:44px 44px 0 0;min-height:var(--full)}
-.cine .up{opacity:0;transform:translateY(46px)}.cine .up.in{opacity:1;transform:none;transition:opacity .8s var(--d,0s),transform .9s var(--d,0s) cubic-bezier(.2,.7,.2,1)}
-.cine .row i{transform:scaleX(0);transform-origin:left}.cine .in .row i{transform:none;transition:transform 1.3s .25s cubic-bezier(.2,.75,.2,1)}
+.cine .up{transform:translateY(22px)}.cine .up.in{transform:none;transition:transform .55s var(--d,0s) cubic-bezier(.2,.7,.2,1)}
+.cine .row i{transform:scaleX(0);transform-origin:left}.cine .in .row i{transform:none;transition:transform .9s .1s cubic-bezier(.2,.75,.2,1)}
 .end{position:relative;background:var(--night);color:var(--star);overflow:hidden}.end .w{position:relative;z-index:1}.end p{color:#eadacd!important}.end .go{background:var(--star);color:var(--night)}.end .go:hover{background:#fff;color:var(--night)}
-.end canvas{position:absolute;inset:0;width:100%;height:100%}.cine .end{min-height:calc(var(--full)*1.1);display:grid;align-items:center;padding-block:60px}.cine .end h2{font-size:clamp(42px,7.4vw,112px);line-height:1;letter-spacing:-.034em}.cine .end p{text-shadow:0 0 16px #0d090b,0 0 5px #0d090b}.end:has(canvas)::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 46% at 50% 50%,#0d090bb8,#0d090b00)}
-dialog[open]{animation:pop .34s cubic-bezier(.2,.8,.2,1)}@keyframes pop{from{opacity:0;transform:translateY(26px) scale(.95)}}
-@media(max-width:860px){.cine .ch,.cine .ch2{grid-template-columns:minmax(0,1fr);align-content:center;gap:22px}.cine .ch svg{max-height:44svh}.cine .ch img{display:none}.cine #honest{border-radius:28px 28px 0 0}}
+.end canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cine .end{min-height:var(--full);display:grid;align-items:center;padding-block:60px}.cine .end h2{font-size:clamp(40px,6.6vw,100px);line-height:1;letter-spacing:-.034em}.cine .end p{text-shadow:0 0 16px #0d090b,0 0 5px #0d090b}.cine .end::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 46% at 50% 50%,#0d090bc9,#0d090b00)}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px}summary::-webkit-details-marker{display:none}summary::after{content:"";flex:none;width:11px;height:11px;margin-right:6px;border:solid var(--dim);border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s}details[open]>summary::after{transform:translateY(3px) rotate(225deg)}summary:hover{color:var(--link)}
+dialog[open]{animation:pop .24s cubic-bezier(.2,.8,.2,1)}@keyframes pop{from{opacity:0;transform:translateY(14px)}}dialog{max-height:calc(100dvh - 32px);overflow:auto}body:has(dialog[open]){overflow:hidden}
+@media(max-width:860px){.cine .ch,.cine .ch2{grid-template-columns:minmax(0,1fr);align-content:center;gap:20px}.cine .ch svg{max-height:38svh}.cine .ch img{display:none}.hero p{font-size:17px}}
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
 </style>
 <script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&innerHeight>520&&window.IntersectionObserver)document.documentElement.classList.add('cine')</script>
@@ -100,7 +99,7 @@ dialog[open]{animation:pop .34s cubic-bezier(.2,.8,.2,1)}@keyframes pop{from{opa
 <details><summary>Это Claude или ChatGPT?</summary><p>Нет. Дофамин — отдельный проект студии Heliotropic и не связан с Anthropic или OpenAI.</p></details>
 <details><summary>Можно ли ему доверять?</summary><p>Как способному новичку: он помогает, но важное нужно проверять. Почту, оплату и удаление файлов лучше пока делать самому.</p></details></div></section>
 
-<section class="end" style="padding-top:0"><div class="w"><h2>Начни вместе с нами</h2><p>Первая версия никогда не бывает лучшей. Зато потом можно сказать, что ты был здесь с самого начала.</p><button class="go" data-app>Скачать приложение</button></div></section>
+<section class="end"><canvas id="sky2" aria-hidden="true" hidden></canvas><div class="w"><h2>Начни вместе с нами</h2><p>Первая версия никогда не бывает лучшей. Зато потом можно сказать, что ты был здесь с самого начала.</p><button class="go" data-app>Скачать приложение</button></div></section>
 </main>
 <footer><div class="w"><span>Lithium и Дофамин. Сделано в Heliotropic.</span><span>Может ошибаться, важное проверяй.</span><a href="licenses.txt" style="color:inherit">Лицензии</a></div></footer>
 <dialog id="d-app" aria-labelledby="t1"><div class="dh"><h2 id="t1">Приложение Дофамин</h2><button data-x aria-label="Закрыть">✕</button></div><!--app--><div class="picks">
@@ -157,7 +156,7 @@ const RED='#c42a47',CLAY='#D97757',CREAM='#fbeee0',PLUM='#2b131f',SAND='#efc9a4'
 <g id="m-win"><rect x="212" y="74" width="356" height="288" rx="24" fill="#c98f63"/><rect x="200" y="60" width="356" height="288" rx="24" fill="${CREAM}"/><path fill="${PLUM}" d="M224 60h308a24 24 0 0 1 24 24v22H200V84a24 24 0 0 1 24-24z"/><circle cx="228" cy="83" r="7" fill="${CLAY}"/><rect x="232" y="138" width="292" height="104" rx="14" fill="#fff"/><g stroke="${PLUM}" stroke-width="10" stroke-linecap="round"><path id="m-t1" d="M254 168h240" stroke-dasharray="240 500"/><path id="m-t2" d="M254 194h204" stroke-dasharray="204 500"/><path id="m-t3" d="M254 220h126" stroke-dasharray="126 500"/></g><rect id="m-b" x="388" y="270" width="136" height="48" rx="24" fill="${CLAY}"/><path id="m-ok" d="m440 294 11 11 21-23" fill="none" stroke="${CREAM}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="50 99"/><path id="m-w" d="M424 294h64" stroke="${CREAM}" stroke-width="8" stroke-linecap="round"/></g>
 <circle id="m-r" fill="none" stroke="${PLUM}" stroke-width="5"/><path id="m-c" fill="${PLUM}" stroke="${CREAM}" stroke-width="7" stroke-linejoin="round" d="M0 0v84l22-20 16 36 20-9-16-35 30-3z"/>`;
   const q=i=>el.querySelector(i),P=[[520,390,0],[106,100,1.3],[300,190,3.2],[456,298,5.9],[520,390,8]];
-  play(el,t=>{const c=t%9;let x=P[0][0],y=P[0][1];for(let i=1;i<P.length;i++){const k=seg(c,P[i][2]-(i===4?.9:1),P[i][2]);x=mix(x,P[i][0],k);y=mix(y,P[i][1],k)}
+  play(el,t=>{const c=(t+1.1)%9;let x=P[0][0],y=P[0][1];for(let i=1;i<P.length;i++){const k=seg(c,P[i][2]-(i===4?.9:1),P[i][2]);x=mix(x,P[i][0],k);y=mix(y,P[i][1],k)}
     const hits=[1.4,3.3,6],h=hits.find(v=>c>=v&&c<v+.6),press=hits.some(v=>c>v-.05&&c<v+.16)?.88:1;
     q('#m-c').setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${press})`);
     const r=q('#m-r');if(h){const k=(c-h)/.6;r.setAttribute('cx',x);r.setAttribute('cy',y);r.setAttribute('r',8+46*k);r.style.opacity=1-k}else r.style.opacity=0;
@@ -167,31 +166,28 @@ const RED='#c42a47',CLAY='#D97757',CREAM='#fbeee0',PLUM='#2b131f',SAND='#efc9a4'
 
 /* кино: одна функция на прокрутку, всё считается от положения страницы */
 const film=(()=>{const root=document.documentElement;if(!root.classList.contains('cine'))return null;
-  const shot=$('shot'),hero=$('hero'),h1=hero.querySelector('h1'),rest=[...hero.querySelectorAll('.w>p,.w>.two')],glow=hero.querySelector('.glow'),app=$('app'),t0=app.querySelector('.t0'),ch=[...app.querySelectorAll('.ch')],hon=$('honest'),end=document.querySelector('.end'),cv=$('sky');
+  const shot=$('shot'),hero=$('hero'),h1=hero.querySelector('h1'),rest=[...hero.querySelectorAll('.w>p,.w>.two')],glow=hero.querySelector('.glow'),app=$('app'),t0=app.querySelector('.t0'),ch=[...app.querySelectorAll('.ch')],hon=$('honest'),end=document.querySelector('.end');
   const cl=x=>Math.min(1,Math.max(0,x)),at=(u,a,b)=>cl((u-a)/(b-a)),soft=x=>x*x*(3-2*x),st={fly:0,out:0,intro:0};
-  /* как открывается каждая сцена: круг из точки, створки-скобки, окно */
-  const open=[k=>{const r=Math.hypot(innerWidth,innerHeight)*1.08*k;return`circle(${r.toFixed(1)}px at 72% 40%)`},
-    k=>{const e=x=>Math.max(-12,x).toFixed(2)+'%',a=50-62*k,m=50-62*Math.min(1,k*1.4),b=100-a,n=100-m;return`polygon(${e(a)} 0,${b}% 0,${n}% 50%,${b}% 100%,${e(a)} 100%,${e(m)} 50%)`},
-    k=>`inset(${(34*(1-k)).toFixed(2)}% ${(37*(1-k)).toFixed(2)}% ${(38*(1-k)).toFixed(2)}% ${(23*(1-k)).toFixed(2)}% round ${(34*(1-k)).toFixed(1)}px)`],cuts=[[.55,1.35],[2.05,2.8],[3.5,4.2]];
+  const sc=[t0,...ch];const fit=()=>{root.classList.remove('flat');root.classList.toggle('flat',sc.some(c=>c.offsetHeight>innerHeight-66))};
   let raf=0;const run=()=>{raf=0;const top=68,H=innerHeight-top;
     /* пролёт сквозь галактику */
     const a=shot.getBoundingClientRect(),p=cl((top-a.top)/(a.height-H));st.fly=p;const t=soft(at(p,0,.5));
-    h1.style.transform=p?`translate(${(6*t).toFixed(2)}vw,${(-10*t).toFixed(2)}vh) scale(${(1+t*t*2.6).toFixed(3)})`:'';h1.style.opacity=1-at(p,.3,.52);for(const e of rest){e.style.opacity=1-at(p,.02,.2);e.style.transform=p?`translateY(${(-60*at(p,0,.25)).toFixed(1)}px)`:'';e.style.visibility=p>.2?'hidden':''}
-    const g=at(p,.62,.97);glow.style.opacity=Math.min(1,g*3);glow.style.transform=`scale(${(.2+g*g*17).toFixed(3)})`;
+    h1.style.transform=p?`scale(${(1+t*.35).toFixed(3)})`:'';h1.style.opacity=1-at(p,.25,.55);for(const e of rest){e.style.opacity=1-at(p,.12,.4);e.style.visibility=p>.4?'hidden':''}
+    const g=at(p,.45,.95);glow.style.opacity=Math.min(1,g*2.5);glow.style.transform=`scale(${(.2+g*g*24).toFixed(3)})`;
     /* сцены приложения */
-    const b=app.getBoundingClientRect(),u=(top-b.top)/H,vis=b.bottom>top&&b.top<innerHeight;
-    const q=at(u,.45,1.35);t0.style.transform=`scale(${(1+q*.22).toFixed(3)})`;t0.style.opacity=u>1.4?0:1;
-    ch.forEach((c,i)=>{const[x,y]=cuts[i],k=soft(at(u,x,y)),next=cuts[i+1],gone=next&&u>=next[1],on=vis&&k>0&&!gone,svg=c.firstElementChild,tx=c.lastElementChild,r=soft(at(u,x+.3,y+.12));
-      c.style.visibility=on?'visible':'hidden';if(svg.dataset.off!==(on?'':'1')){svg.dataset.off=on?'':'1';svg.wake?.()}if(!on)return;
-      c.style.clipPath=k>=1?'none':open[i](k);const lead=next?soft(at(u,next[0],next[1])):soft(at(u,4.6,5.6));svg.style.transform=`scale(${(mix(.8,1,k)+lead*.16).toFixed(3)})`;tx.style.transform=`translateY(${(70*(1-r)-40*lead).toFixed(1)}px)`;tx.style.opacity=r});
-    const cover=at(hon.getBoundingClientRect().top,top,innerHeight);hon.style.borderRadius=`${(44*cover).toFixed(1)}px ${(44*cover).toFixed(1)}px 0 0`;
-    /* последний кадр: та же галактика, камера отъезжает */
-    const e=end.getBoundingClientRect(),near=e.top<innerHeight*1.15;if(near!==(cv.parentNode===end))(near?end:hero).prepend(cv);st.out=near?1:0;
-    if(near){const k=soft(at(innerHeight-e.top,0,innerHeight*.85));st.back=k;end.style.clipPath=k>=1?'none':`inset(0 ${(7*(1-k)).toFixed(2)}% 0 ${(7*(1-k)).toFixed(2)}% round ${(60*(1-k)).toFixed(0)}px)`}};
-  const ask=()=>{if(!raf)raf=requestAnimationFrame(run)};addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);
+    /* сначала все замеры, потом все правки, чтобы не дёргалось */
+    const flat=root.classList.contains('flat'),Y=sc.map(c=>c.getBoundingClientRect().top);
+    sc.forEach((c,i)=>{const k=1-cl((Y[i]-top)/H),n=i+1<sc.length?1-cl((Y[i+1]-top)/H):0,svg=i?c.firstElementChild:null;
+      if(i&&!flat){const m=soft(k);c.style.clipPath=k>=1||k<=0?'none':`inset(0 ${(5*(1-m)).toFixed(2)}% 0 ${(5*(1-m)).toFixed(2)}% round ${(40*(1-m)).toFixed(0)}px ${(40*(1-m)).toFixed(0)}px 0 0)`;svg.style.transform=`scale(${mix(.9,1,m).toFixed(3)})`}
+      c.style.filter=n>0&&n<1&&!flat?`brightness(${(1-n*.3).toFixed(3)})`:'';
+      if(svg){const off=k<=0||n>=1&&!flat?'1':'';if(svg.dataset.off!==off){svg.dataset.off=off;svg.wake?.()}}});
+    /* последний кадр: камера отъезжает */
+    const e=end.getBoundingClientRect(),near=e.top<innerHeight*1.15;
+    if(near){const k=soft(at(innerHeight-e.top,0,innerHeight*.85));st.back=k;end.style.clipPath=k>=1?'none':`inset(0 ${(5*(1-k)).toFixed(2)}% 0 ${(5*(1-k)).toFixed(2)}% round ${(40*(1-k)).toFixed(0)}px)`}};
+  const ask=()=>{if(!raf)raf=requestAnimationFrame(run)};addEventListener('scroll',ask,{passive:true});addEventListener('resize',()=>{fit();ask()});document.fonts?.ready.then(()=>{fit();ask()});fit();
   /* появление блоков */
-  const io=new IntersectionObserver(l=>{for(const x of l)if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}},{rootMargin:'0px 0px -12% 0px'});
-  document.querySelectorAll('#honest h2,#honest .hon>div,#numbers h2,#nums>div,#next h2,#next li,#faq h2,.end h2,.end p,.end .go').forEach(x=>{const s=[...x.parentNode.children].indexOf(x);x.classList.add('up');x.style.setProperty('--d',Math.min(.36,s*.1)+'s');io.observe(x)});
+  const io=new IntersectionObserver(l=>{for(const x of l)if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}},{rootMargin:'0px 0px -4% 0px'});
+  document.querySelectorAll('#honest h2,#honest .hon>div,#numbers h2,#nums>div,#next h2,#next li,#faq h2,.end h2,.end p,.end .go').forEach(x=>{const s=[...x.parentNode.children].indexOf(x);x.classList.add('up');x.style.setProperty('--d',Math.min(.12,s*.04)+'s');io.observe(x)});
   return Object.assign(st,{run})})();
 
 /* галактика: частицы живут на видеокарте, курсор раздвигает их и оставляет след */
@@ -231,7 +227,10 @@ K=B.w>.5?vec4(c,B.y/(1.+lit*2.2)):vec4(c+lit*.18,B.y*tw*(1.+lit*.3));F=B.w;K.a*=
     g.uniform3fv(u('C'),new Float32Array(tr.flatMap(q=>q.slice(0,3))));g.uniform2fv(u('W'),new Float32Array(tr.flatMap(q=>q.slice(3))));g.drawArrays(g.POINTS,0,N)};
   /* без WebGL: неподвижная галактика */
   const flat=()=>{const c=cv.getContext('2d');if(!c)return;const w=cv.width,h=cv.height;c.fillStyle='#0d090b';c.fillRect(0,0,w,h);c.globalCompositeOperation='lighter';for(let i=D;i<N;i+=3){const r=a[i*8],n=a[i*8+1],x=Math.cos(n)*r,z=Math.sin(n)*r,X=x*.94-z*.18,Y=x*-.35-z*.5,k=a[i*8+4];c.globalAlpha=a[i*8+5]*.8;c.fillStyle=k<.3?'#ffe9cf':k<.65?'#e98a5f':'#c42a47';c.fillRect(w*(.5+X*vx*.34),h*(.43-Y*vy*.34),dpr*1.3,dpr*1.3)}};
-  size();const ro=new ResizeObserver(()=>{size();if(calm)draw(0)});ro.observe(cv);play(cv,draw,0);film?.run()}
+  size();const ro=new ResizeObserver(()=>{size();if(calm)draw(0)});ro.observe(cv);play(cv,draw,0);
+  /* финал: тот же кадр переносим на свой холст, второй раз звёзды не создаём */
+  if(film&&g){const c2=$('sky2'),x=c2.getContext('2d');c2.hidden=false;play(c2,t=>{if(!ok||!t)return;film.out=1;draw(t+3);film.out=0;if(c2.width!==cv.width||c2.height!==cv.height){c2.width=cv.width;c2.height=cv.height}x.drawImage(cv,0,0)},0)}
+  film?.run()}
 }
 </script>
 </body>
