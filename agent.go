@@ -239,8 +239,9 @@ func (s *Session) turn(ctx context.Context, msg *Msg) {
 	began, spent := time.Now(), 0
 	want, pushed, first := s.wanted() // сколько строк просили
 	fixes, checked := 0, first
-	fails, reviewed := 0, false
-	same, again := "", 0 // последний неудачный шаг и сколько раз подряд он повторён
+	fails, nudged, reviewed := 0, 0, false
+	calm, done := map[string]int{}, false // сколько раз повторён один и тот же удачный шаг
+	same, again := "", 0                  // последний неудачный шаг и сколько раз подряд он повторён
 	var best variant
 	defer func() { best.restore(s) }()
 	defer s.sweep()
@@ -287,9 +288,15 @@ func (s *Session) turn(ctx context.Context, msg *Msg) {
 			}
 			continue
 		}
+		if err == errEmpty && ctx.Err() == nil {
+			continue // сразу ещё раз, уже без раздумья
+		}
 		if err == errStuck && ctx.Err() == nil {
 			if stuck++; stuck <= 2 {
 				continue
+			}
+			if reviewed { // работа уже сделана, запуталась только в проверке
+				return
 			}
 			oops("Модель запуталась. Скажи иначе или начни новый чат")
 			return
@@ -317,6 +324,11 @@ func (s *Session) turn(ctx context.Context, msg *Msg) {
 			if have := s.longest(first); want > 0 && have > 0 && have < want && have > pushed { // обещанных строк ещё нет
 				pushed = have
 				s.Msgs = append(s.Msgs, Msg{Role: "user", Auto: true, Content: fmt.Sprintf("Готово %d строк из %d. Не останавливайся: допиши следующую часть через append_file, новые возможности, а не повтор.", have, want)})
+				continue
+			}
+			if s.Dir != "" && s.mode() != "plan" && nudged < 2 && ctx.Err() == nil && promised(m.Content) { // пообещала и остановилась
+				nudged++
+				s.Msgs = append(s.Msgs, Msg{Role: "user", Auto: true, Content: "Ты сказал, что сделаешь, но не сделал. Выполни это прямо сейчас через инструменты: файл через write_file, правку через edit_file, проверку через run."})
 				continue
 			}
 			if s.Dir != "" && s.mode() != "plan" && fixes < maxFixes { // запускаем написанное и чиним по кругу
@@ -383,6 +395,18 @@ func (s *Session) turn(ctx context.Context, msg *Msg) {
 					same, again = k, 0
 				}
 			}
+			if ctx.Err() == nil && !strings.HasPrefix(out, "Ошибка: ") { // то же самое с тем же ответом, а файлы не менялись
+				if strings.HasSuffix(c.Function.Name, "_file") && c.Function.Name != "read_file" {
+					calm = map[string]int{}
+				} else if !strings.Contains(out, "Код выхода:") {
+					k := c.Function.Name + c.Function.Arguments + out
+					if calm[k]++; calm[k] >= 5 {
+						done = true
+					} else if calm[k] >= 2 {
+						out = clip(out, 600) + "\n(Это уже проверено, результат тот же, файлы с тех пор не менялись. Не повторяй. Если просьба выполнена, коротко скажи, что сделано. Если нет, делай следующий пункт.)"
+					}
+				}
+			}
 			if c.Function.Name == "run" { // топчется на месте: пусть попробует иначе
 				if strings.Contains(out, "Код выхода:") {
 					if fails++; fails%3 == 0 {
@@ -402,6 +426,10 @@ func (s *Session) turn(ctx context.Context, msg *Msg) {
 		}
 		if ctx.Err() != nil {
 			oops("Остановлено")
+			return
+		}
+		if done { // дальше только топчется: показываем, что вышло, и отдаём человеку
+			s.push(&Item{Kind: "text", Text: "Сделал и проверил, дальше проверки повторяются. Посмотри, всё ли так, и скажи, что поправить."})
 			return
 		}
 	}
@@ -447,6 +475,7 @@ func (s *Session) longest(first int) (n int) {
 var (
 	errStuck = errors.New("модель запуталась")
 	errLong  = errors.New("ответ оборван на пределе")
+	errEmpty = errors.New("после раздумья пусто")
 )
 
 // shortCall укорачивает длинные тексты в старом вызове инструмента: файл уже записан, помнить его целиком незачем.
@@ -622,6 +651,9 @@ func (s *Session) generate(ctx context.Context, ctxSize int) (Msg, error) {
 	budget := efforts[level]
 	cut := len(s.Msgs) > 0 && s.Msgs[len(s.Msgs)-1].Cut // дописываем оборванный ответ
 	think := !cut && budget != 0 && !(level == "medium" && s.smallTalk())
+	if n := len(s.Msgs) - 1; think && s.Dir != "" && n >= 0 && s.Msgs[n].Role == "tool" {
+		think = false // в работе думает в начале и когда застряла: перед каждым шагом это медленно и сбивает
+	}
 	said, tip := s.said(), ""
 	if n := len(said) - 1; n >= 0 && s.Dir == "" && !s.computer() {
 		if tip = hint(said[n]); tip == "" {
@@ -671,6 +703,13 @@ func (s *Session) generate(ctx context.Context, ctxSize int) (Msg, error) {
 	if s.maker() { // чтобы каждый раз отвечал по-разному
 		body["temperature"], body["top_p"] = 0.75, 0.9
 	}
+	s.mu.Lock()
+	quick := s.quick
+	if s.quick = false; quick {
+		think, s.ponder = false, false
+		body["chat_template_kwargs"] = map[string]any{"enable_thinking": false}
+	}
+	s.mu.Unlock()
 	if think {
 		body["temperature"], body["top_p"] = 0.4, 0.9
 		body["reasoning_budget_tokens"] = budget
@@ -841,6 +880,12 @@ func (s *Session) generate(ctx context.Context, ctxSize int) (Msg, error) {
 		}
 	}
 	if m.Content == "" && len(m.Calls) == 0 {
+		if ti >= 0 && !quick { // всё сказала в мыслях, а до дела не дошла
+			s.mu.Lock()
+			s.quick = true
+			s.mu.Unlock()
+			return m, errEmpty
+		}
 		if tools != nil { // в работе над проектом молчание не повод всё бросать, пробуем ещё раз
 			return m, errStuck
 		}

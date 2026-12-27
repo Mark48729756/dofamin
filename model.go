@@ -345,7 +345,12 @@ func startLocal(ctx context.Context) error {
 		}
 	}
 	setState(ModelState{Status: "loading", Where: "local"})
-	if err = launch(ctx, exe, model); err != nil {
+	err = launch(ctx, exe, model, "draft-mtp,ngram-simple")
+	if err != nil && ctx.Err() == nil { // ускорению нужно немного видеопамяти; не хватило, работаем без него
+		stopModel()
+		err = launch(ctx, exe, model, "ngram-simple")
+	}
+	if err != nil {
 		stopModel()
 		return fmt.Errorf("модель не запустилась: %w. Подробности: %s", err, filepath.Join(dataDir, "model.log"))
 	}
@@ -359,7 +364,7 @@ func dropOld() {
 	}
 }
 
-func launch(ctx context.Context, exe, model string) error {
+func launch(ctx context.Context, exe, model, spec string) error {
 	log, err := os.Create(filepath.Join(dataDir, "model.log"))
 	if err != nil {
 		return err
@@ -371,7 +376,8 @@ func launch(ctx context.Context, exe, model string) error {
 		// закладки в разговоре: без них модель перечитывает его целиком на каждое сообщение
 		"--checkpoint-min-step", "128", "--ctx-checkpoints", "6",
 		// повторы (правка файла, переписывание) угадываются сразу кусками: ответ тот же, а быстрее в 3–5 раз
-		"--spec-type", "ngram-simple"}
+		// draft-mtp: в самой модели есть слой, который предсказывает слова наперёд; новый код пишется в полтора раза быстрее
+		"--spec-type", spec}
 	if eyes.Load() {
 		args = append(args, "--mmproj", filepath.Join(dataDir, eyesFile))
 	}

@@ -77,3 +77,18 @@ func TestAgain(t *testing.T) {
 		t.Error("возврат к старому не замечен")
 	}
 }
+
+func TestHarmless(t *testing.T) {
+	d := t.TempDir()
+	s := &Session{Dir: d}
+	put := func(n, x string) { _ = os.WriteFile(filepath.Join(d, n), []byte(x), 0o600) }
+	put("_check.py", "import os\nopen('tmp.json','w')\nos.remove('tmp.json')\n")
+	put("bad.py", "import os\nos.remove('main.py')\n")
+	put("bad2.py", "import os\nos.remove('/etc/passwd')\n")
+	put("main.py", "x")
+	for cmd, ask := range map[string]bool{`python -c "print(10 / 2)"`: false, "python _check.py": false, "python bad.py": true, "python bad2.py": true, "cat /etc/passwd": true, "rm -rf /": true, "rm x": true} {
+		if why, _ := s.why(cmd); (why != "") != ask {
+			t.Errorf("%s: %q", cmd, why)
+		}
+	}
+}

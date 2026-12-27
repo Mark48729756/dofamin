@@ -77,6 +77,7 @@ type Session struct {
 	hot     bool              // пишем заново другим способом
 	lost    map[string]string // правки, которые ничего не изменили: файл и старый текст
 	views   map[string]bool   // какими уже бывали файлы в этой работе: путь и содержимое
+	quick   bool              // после раздумья вышла пустота: следующий ответ без раздумья
 	ponder  bool              // перед следующим шагом подумать
 	web     bool              // в этой работе читали страницы из интернета
 	hidden  bool              // окно Дофамина убрано
@@ -341,7 +342,7 @@ func (s *Session) start(text string, files []Attach, from int) error {
 		s.Notes = nil
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	s.cancel, s.web, s.hot, s.ponder, s.lost, s.views = cancel, false, false, false, nil, map[string]bool{}
+	s.cancel, s.web, s.hot, s.ponder, s.lost, s.views, s.quick = cancel, false, false, false, nil, map[string]bool{}, false
 	if s.Title == "" {
 		s.Draft = true
 		if s.Title = one(text, 60); s.Title == "" {

@@ -51,7 +51,7 @@ var danger = []risk{
 
 var (
 	winPath  = regexp.MustCompile(`(?i)(?:^|[\s"'=(])([a-z]:[\\/][^\s"'|;&)]*)`)
-	unixPath = regexp.MustCompile(`(?:^|[\s"'=(])(/[^\s"'|;&)]*)`)
+	unixPath = regexp.MustCompile(`(?:^|[\s"'=(])(/[\w.*~][^\s"'|;&)]*)`) // одинокая черта это деление, а не путь
 	script   = regexp.MustCompile(`(?i)[\w./\\-]+\.(?:py|js|mjs|ts|sh|ps1|bat|cmd|rb|pl)\b`)
 )
 
@@ -86,7 +86,7 @@ func (s *Session) why(cmd string) (reason string, always bool) {
 		if err != nil || len(b) > 1<<20 {
 			continue
 		}
-		t := string(b)
+		t := s.ownTrash(string(b))
 		for _, r := range append(append([]risk{}, fatal...), danger[2], danger[6], risk{shutRe, danger[0].why}) {
 			if r.re.MatchString(t) {
 				return "внутри " + filepath.Base(p) + ": " + r.why, false
@@ -94,6 +94,18 @@ func (s *Session) why(cmd string) (reason string, always bool) {
 		}
 	}
 	return "", false
+}
+
+var trashRe = regexp.MustCompile(`(?:os\.(?:remove|unlink)\(\s*|(?:pathlib\.)?Path\(\s*)["']([\w.-]+)["']\s*\)(?:\.unlink\([^()]*\))?`)
+
+// ownTrash убирает из текста удаление файла, которого в проекте сейчас нет: скрипт сам создаст его и сам уберёт.
+func (s *Session) ownTrash(t string) string {
+	return trashRe.ReplaceAllStringFunc(t, func(x string) string {
+		if _, err := os.Lstat(filepath.Join(s.Dir, trashRe.FindStringSubmatch(x)[1])); os.IsNotExist(err) {
+			return "pass"
+		}
+		return x
+	})
 }
 
 var shutRe = regexp.MustCompile(`(?i)(?:system|run|popen|call|exec|spawn|^|\n)\W*\s*(?:shutdown|reboot|poweroff|stop-computer|restart-computer)`)
