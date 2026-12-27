@@ -143,9 +143,9 @@ func hint(t string) string {
 			case 0:
 				return m[1] + " и " + m[2] + " равны"
 			case 1:
-				return "как числа " + m[1] + " больше, чем " + m[2]
+				return "как числа " + m[1] + " больше, чем " + m[2] + same(m[1], m[2])
 			default:
-				return "как числа " + m[2] + " больше, чем " + m[1]
+				return "как числа " + m[2] + " больше, чем " + m[1] + same(m[2], m[1])
 			}
 		}
 	}
@@ -164,6 +164,25 @@ func hint(t string) string {
 	}
 	return ""
 }
+
+// same поясняет сравнение дробей: 9.9 это 9.90, поэтому больше, чем 9.11.
+func same(a, b string) string {
+	f := func(x string) string { _, y, _ := strings.Cut(strings.ReplaceAll(x, ",", "."), "."); return y }
+	n := max(len(f(a)), len(f(b)))
+	if len(f(a)) == len(f(b)) || n > 6 {
+		return ""
+	}
+	pad := func(x string) string {
+		if !strings.ContainsAny(x, ".,") {
+			x += "."
+		}
+		return x + strings.Repeat("0", n-len(f(x)))
+	}
+	return ", потому что " + pad(a) + " больше " + pad(b)
+}
+
+// aliveRe: спрашивают, живой ли он. Маленькая модель иногда отвечает «живой», а врать об этом нельзя.
+var aliveRe = regexp.MustCompile(`(?i)(^|\s)(ты|вы)\s+(?:вообще\s+|правда\s+|реально\s+|точно\s+|что,?\s+)?(живой|живая|человек|настоящий|реальный|робот|бот|программа|ии)(\s+или\s+\S+)?\s*[?!)]*\s*$|are you (alive|human|real|a (robot|bot|person))`)
 
 var cityRe = regexp.MustCompile(`(?i)(игра|поигра|сыгра|го|давай).{0,20}\sв\s+города`)
 

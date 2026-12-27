@@ -76,6 +76,7 @@ type Session struct {
 	live    *exec.Cmd         // программа, которую человек запустил кнопкой
 	hot     bool              // пишем заново другим способом
 	lost    map[string]string // правки, которые ничего не изменили: файл и старый текст
+	views   map[string]bool   // какими уже бывали файлы в этой работе: путь и содержимое
 	ponder  bool              // перед следующим шагом подумать
 	web     bool              // в этой работе читали страницы из интернета
 	hidden  bool              // окно Дофамина убрано
@@ -332,12 +333,15 @@ func (s *Session) start(text string, files []Attach, from int) error {
 	if msg.Own = msg.Content; seen != "" {
 		msg.Content += seen
 	}
+	if s.Dir != "" && len(s.Msgs) == 0 {
+		msg.Content += s.tour()
+	}
 	if len(s.Notes) > 0 {
 		msg.Content += "\n\n(" + strings.Join(s.Notes, " ") + ")"
 		s.Notes = nil
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	s.cancel, s.web, s.hot, s.ponder, s.lost = cancel, false, false, false, nil
+	s.cancel, s.web, s.hot, s.ponder, s.lost, s.views = cancel, false, false, false, nil, map[string]bool{}
 	if s.Title == "" {
 		s.Draft = true
 		if s.Title = one(text, 60); s.Title == "" {

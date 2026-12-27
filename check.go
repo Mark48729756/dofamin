@@ -59,6 +59,22 @@ func probe(ctx context.Context, dir string, limit time.Duration, exe string, arg
 	return clip(strings.TrimSpace(clean(strings.ToValidUTF8(string(o.head)+string(o.end), "?"))), 1500), err == nil
 }
 
+// module: если файл лежит в пакете Python, возвращает папку, откуда его запускать, и имя вида bank.account.
+func module(p, top string) (root, mod string) {
+	root, mod = filepath.Dir(p), strings.TrimSuffix(filepath.Base(p), filepath.Ext(p))
+	in := false
+	for root != top && len(root) > len(top) {
+		if _, err := os.Stat(filepath.Join(root, "__init__.py")); err != nil {
+			break
+		}
+		root, mod, in = filepath.Dir(root), filepath.Base(root)+"."+mod, true
+	}
+	if !in {
+		return "", ""
+	}
+	return root, mod
+}
+
 // tryFile проверяет один файл. need: каких пакетов не хватает на этом компьютере.
 func (s *Session) tryFile(ctx context.Context, p string) (problem, need string, ran bool) {
 	t, err := readText(p)
@@ -78,10 +94,23 @@ func (s *Session) tryFile(ctx context.Context, p string) (problem, need string, 
 		if why, _ := s.why("python " + filepath.Base(p)); m != "auto" && m != "full" || why != "" || s.fromWeb() || noRunRe.MatchString(t) || inputRe.MatchString(t) {
 			return "", "", true
 		}
-		out, ok := probe(ctx, filepath.Dir(p), 6*time.Second, py, p)
+		dir, args := filepath.Dir(p), []string{p}
+		if root, mod := module(p, s.Dir); mod != "" { // файл из пакета сам по себе не запускают, только вместе с пакетом
+			dir, args = root, []string{"-m", mod}
+			if strings.HasSuffix(mod, ".__init__") {
+				args = []string{"-c", "import " + strings.TrimSuffix(mod, ".__init__")}
+			}
+		}
+		out, ok := probe(ctx, dir, 6*time.Second, py, args...)
 		if x := moduleRe.FindStringSubmatch(out); !ok && x != nil {
 			n := strings.Split(x[1], ".")[0]
-			if _, err := os.Stat(filepath.Join(filepath.Dir(p), n+".py")); err != nil {
+			own := false // модуль из этого же проекта, а не пакет из интернета
+			for _, f := range []string{filepath.Join(filepath.Dir(p), n+".py"), filepath.Join(s.Dir, n+".py"), filepath.Join(s.Dir, n)} {
+				if _, err := os.Stat(f); err == nil {
+					own = true
+				}
+			}
+			if !own {
 				if v := pipName[n]; v != "" {
 					n = v
 				}

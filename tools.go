@@ -284,7 +284,7 @@ func (s *Session) do(ctx context.Context, c Call) string {
 		}
 		s.change(i, func(it *Item) { it.State = "done" })
 		s.keepUndo(i, Undo{p, old, next, exists})
-		return fmt.Sprintf("Готово, в файле строк: %d", strings.Count(strings.TrimRight(next, "\n"), "\n")+1) + outline(next) + pyNote(p, next)
+		return fmt.Sprintf("Готово, в файле строк: %d", strings.Count(strings.TrimRight(next, "\n"), "\n")+1) + outline(next) + pyNote(p, next) + s.again(p, old, next)
 	default:
 		return fail("нет инструмента " + name)
 	}

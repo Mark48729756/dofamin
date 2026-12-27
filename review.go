@@ -179,13 +179,45 @@ func pyNote(p, t string) string {
 // sweep убирает временный файл проверки, если его написала модель в этой работе.
 func (s *Session) sweep() {
 	s.mu.Lock()
-	made := false
+	made, name := false, ""
 	for i := len(s.Items) - 1; i >= 0 && s.Items[i].Kind != "user"; i-- {
 		it := s.Items[i]
-		made = made || it.Tool == "write_file" && it.State == "done" && filepath.ToSlash(it.Arg) == checkFile && it.Del == 0
+		made = made || it.Tool == "write_file" && it.State == "done" && filepath.Base(it.Arg) == checkFile && it.Del == 0
+		if made && name == "" && filepath.Base(it.Arg) == checkFile {
+			name = it.Arg
+		}
 	}
 	s.mu.Unlock()
 	if made && s.Dir != "" {
-		_ = os.Remove(filepath.Join(s.Dir, checkFile))
+		if p, err := s.resolve(name); err == nil && s.inside(p) && filepath.Base(p) == checkFile {
+			_ = os.Remove(p)
+		}
 	}
+}
+
+// tour: в начале работы модель сразу видит, какие файлы есть в проекте, и не забывает про нужный.
+func (s *Session) tour() string {
+	if s.Dir == "" {
+		return ""
+	}
+	l, err := listFiles(s.Dir)
+	if err != nil || !strings.Contains(l, "\n") { // пусто
+		return ""
+	}
+	return "\n\n(Файлы проекта сейчас:\n" + clip(strings.TrimSpace(l), 1500) + ")"
+}
+
+// again замечает, что файл вернулся к виду, который в этой работе уже был: модель правит туда и обратно.
+func (s *Session) again(p, old, next string) string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.views == nil {
+		s.views = map[string]bool{}
+	}
+	s.views[p+"\x00"+old] = true
+	if !s.views[p+"\x00"+next] {
+		return ""
+	}
+	s.hot, s.ponder = true, true
+	return "\nВнимание: точно таким файл уже был, и проверку он не прошёл. Ты меняешь одно и то же место туда и обратно, значит, причина не в нём. Прочитай весь файл и проверь остальные функции: ошибка в другом месте."
 }

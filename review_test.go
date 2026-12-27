@@ -53,3 +53,27 @@ func TestTrimBase(t *testing.T) {
 		t.Error("настоящую папку трогать нельзя:", p)
 	}
 }
+
+func TestModule(t *testing.T) {
+	d := t.TempDir()
+	_ = os.MkdirAll(filepath.Join(d, "bank", "core"), 0o755)
+	for _, f := range []string{"bank/__init__.py", "bank/core/__init__.py", "bank/core/a.py", "bank/b.py", "main.py"} {
+		_ = os.WriteFile(filepath.Join(d, f), []byte(""), 0o600)
+	}
+	for in, want := range map[string]string{"bank/core/a.py": "bank.core.a", "bank/b.py": "bank.b", "main.py": ""} {
+		root, mod := module(filepath.Join(d, in), d)
+		if mod != want || want != "" && root != d {
+			t.Errorf("%s: %s %s", in, root, mod)
+		}
+	}
+}
+
+func TestAgain(t *testing.T) {
+	s := &Session{}
+	if s.again("a", "1", "2") != "" || s.again("a", "2", "3") != "" || s.again("b", "x", "1") != "" {
+		t.Error("новое содержимое это не круг")
+	}
+	if s.again("a", "3", "1") == "" || !s.ponder {
+		t.Error("возврат к старому не замечен")
+	}
+}

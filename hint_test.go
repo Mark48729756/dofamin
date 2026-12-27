@@ -32,6 +32,14 @@ func TestHint(t *testing.T) {
 			t.Errorf("%q: %q, а нужно %q", in, g, want)
 		}
 	}
+	for in, want := range map[string]bool{"ты живой?": true, "а ты вообще живой": true, "ты человек или бот?": true, "ты робот": true, "are you human?": true, "ты живой журнал читал?": false, "какой ты программист": false, "мой кот живой": false} {
+		if aliveRe.MatchString(in) != want {
+			t.Error(in)
+		}
+	}
+	if g := hint("9.11 или 9.9 что больше?"); !strings.Contains(g, "9.90 больше 9.11") {
+		t.Error(g)
+	}
 	if g := cities([]string{"го поиграем в города, я начну: Москва"}); !strings.Contains(g, "«А»") {
 		t.Error(g)
 	}

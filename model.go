@@ -25,9 +25,9 @@ import (
 )
 
 const (
-	modelName = "lithium-1.gguf"
-	modelURL  = "https://huggingface.co/macospowerpoi/Lithium/resolve/24617515b0346a1f94b4c471ae290af556b66927/" + modelName
-	modelSHA  = "e530c4fafa487b213ca4fd8fbcd9319f85fab60b969adf98350cf5bf0e0ba55e"
+	modelName = "lithium-4b.gguf"
+	modelURL  = "https://huggingface.co/macospowerpoi/Lithium/resolve/31d25c484df84dce8afdb8b8bd15e045f9bd56a1/" + modelName
+	modelSHA  = "6e28f0d0992502075b3fc6a15dd9b0b88efec8b3c6ae1871b5c972117a40c7d5"
 	modelSize = 2815891808
 	eyesFile  = "Qwen3.5-4B-mmproj-F16.gguf"
 	eyesURL   = "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/mmproj-F16.gguf"
@@ -352,9 +352,9 @@ func startLocal(ctx context.Context) error {
 	return nil
 }
 
-// dropOld убирает файлы прошлых версий, где модель состояла из двух частей: это почти 3 ГБ.
+// dropOld убирает модели прошлых версий, когда новая уже работает: это почти 3 ГБ.
 func dropOld() {
-	for _, f := range []string{"Qwen3.5-4B-Q4_K_M.gguf", "Qwen3.5-4B-Q4_K_M.gguf.part", "lithium.gguf"} {
+	for _, f := range []string{"Qwen3.5-4B-Q4_K_M.gguf", "Qwen3.5-4B-Q4_K_M.gguf.part", "lithium.gguf", "lithium-1.gguf", "lithium-1.gguf.part"} {
 		_ = os.Remove(filepath.Join(dataDir, f))
 	}
 }
