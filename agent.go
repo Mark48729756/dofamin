@@ -78,7 +78,7 @@ func (s *Session) system() string {
 	if s.mode() == "plan" {
 		b.WriteString("\nСейчас режим плана: менять файлы и запускать команды нельзя. Изучи проект и предложи короткий план по шагам.\n")
 	}
-	fmt.Fprintf(&b, "\nСистема: %s. Команды выполняет %s. Папка проекта: %s\n", runtime.GOOS, shellName, s.Dir)
+	fmt.Fprintf(&b, "\nСистема: %s. Команды выполняет %s. Папка проекта: %s\nТы уже внутри неё. Пути и импорты пиши от неё, без имени самой папки: main.py, from main import run.\n", runtime.GOOS, shellName, s.Dir)
 	if p, err := s.resolve("DOFAMIN.md"); err == nil && s.inside(p) {
 		if t, err := readText(p); err == nil {
 			b.WriteString("\nПравила проекта из DOFAMIN.md:\n" + clip(t, 4000) + "\n")
@@ -239,8 +239,11 @@ func (s *Session) turn(ctx context.Context, msg *Msg) {
 	began, spent := time.Now(), 0
 	want, pushed, first := s.wanted() // сколько строк просили
 	fixes, checked := 0, first
+	fails, reviewed := 0, false
+	same, again := "", 0 // последний неудачный шаг и сколько раз подряд он повторён
 	var best variant
 	defer func() { best.restore(s) }()
+	defer s.sweep()
 	pause := func(why string) { s.push(&Item{Kind: "more", Text: why, State: "wait"}) }
 	oops := func(f string, v ...any) { s.push(&Item{Kind: "error", Text: fmt.Sprintf(f, v...)}) }
 	if err := wake(ctx); err != nil {
@@ -319,12 +322,18 @@ func (s *Session) turn(ctx context.Context, msg *Msg) {
 			if s.Dir != "" && s.mode() != "plan" && fixes < maxFixes { // запускаем написанное и чиним по кругу
 				files := s.written(first)
 				bad := s.check(ctx, checked)
+				if x := s.lostEdits(); bad == "" && x != "" {
+					bad = x
+				}
+				if bad == "" && len(files) > 0 && ctx.Err() == nil {
+					bad = s.projectTests(ctx)
+				}
 				best.keep(s, files, bad)
 				if bad != "" && ctx.Err() == nil {
 					fixes++
 					s.mu.Lock()
 					checked = len(s.Items)
-					s.hot = fixes == 3 // правки не помогли: пробуем другой способ, посмелее
+					s.hot, s.ponder = fixes == 3, fixes >= 2 // правки не помогли: пробуем другой способ, посмелее
 					s.mu.Unlock()
 					if fixes == 3 && len(files) == 1 {
 						bad += "\n\nПравки не помогают. Перепиши " + files[0] + " заново целиком через write_file: другим, более простым способом, без этой ошибки."
@@ -332,15 +341,62 @@ func (s *Session) turn(ctx context.Context, msg *Msg) {
 					s.Msgs = append(s.Msgs, Msg{Role: "user", Auto: true, Content: bad})
 					continue
 				}
+				if !reviewed && ctx.Err() == nil {
+					reviewed = true
+					if q := s.recheck(files); q != "" {
+						s.Msgs = append(s.Msgs, Msg{Role: "user", Auto: true, Content: q})
+						s.mu.Lock()
+						checked = len(s.Items)
+						s.mu.Unlock()
+						continue
+					}
+				}
 			}
 			return
 		}
-		for _, c := range m.Calls {
+		for n, c := range m.Calls {
 			out, img := "Остановлено пользователем.", ""
 			if ctx.Err() == nil && deskTool(c.Function.Name) {
 				out, img = s.doDesk(ctx, c)
 			} else if ctx.Err() == nil {
 				out = s.do(ctx, c)
+			}
+			if strings.HasPrefix(out, "Ошибка: ") && ctx.Err() == nil { // тот же вызов с той же ошибкой повторять бесполезно
+				if k := c.Function.Name + c.Function.Arguments + out; k == same {
+					if again++; again >= 5 {
+						s.Msgs = append(s.Msgs, Msg{Role: "tool", Content: out, CallID: c.ID, Image: img})
+						for _, x := range m.Calls[n+1:] {
+							s.Msgs = append(s.Msgs, Msg{Role: "tool", Content: "Пропущено.", CallID: x.ID})
+						}
+						oops("Модель повторяет один и тот же неудачный шаг, поэтому остановил. Скажи иначе или начни новый чат")
+						return
+					}
+					out += "\nЭто уже было, повтор не поможет. Файлы проекта:\n"
+					if l, err := listFiles(s.Dir); err == nil {
+						out += clip(l, 1200)
+					}
+					out += "\nВозьми точный путь из списка или сделай иначе."
+					s.mu.Lock()
+					s.hot, s.ponder = true, true
+					s.mu.Unlock()
+				} else {
+					same, again = k, 0
+				}
+			}
+			if c.Function.Name == "run" { // топчется на месте: пусть попробует иначе
+				if strings.Contains(out, "Код выхода:") {
+					if fails++; fails%3 == 0 {
+						out += stuckNote
+						s.mu.Lock()
+						s.hot, s.ponder = true, true
+						s.mu.Unlock()
+					}
+				} else {
+					fails = 0
+					s.mu.Lock()
+					s.hot = false
+					s.mu.Unlock()
+				}
 			}
 			s.Msgs = append(s.Msgs, Msg{Role: "tool", Content: out, CallID: c.ID, Image: img})
 		}
@@ -445,7 +501,7 @@ func tailNote(c Call) string {
 
 // looped замечает, что модель повторяет одну строку без конца или пишет вызов инструмента обычным текстом.
 func looped(s string, tools bool) bool {
-	if tools && strings.Contains(s, "<tool_call>") {
+	if tools && (strings.Contains(s, "<tool_call>") || len(s)%5 == 0 && spinning(s)) {
 		return true
 	}
 	if !strings.HasSuffix(s, "\n") {
@@ -620,6 +676,12 @@ func (s *Session) generate(ctx context.Context, ctxSize int) (Msg, error) {
 	s.mu.Lock()
 	if s.hot {
 		body["temperature"], body["top_p"] = 0.6, 0.95
+		if tools != nil && !cut && s.ponder { // застряла: пусть сначала подумает, даже на низком уровне
+			body["chat_template_kwargs"] = map[string]any{"enable_thinking": true}
+			body["reasoning_budget_tokens"] = max(budget, 400)
+			body["reasoning_budget_message"] = "\n\nПонял причину, исправляю.\n"
+			s.ponder = false // один раз: дальше быстро, как обычно
+		}
 	}
 	s.mu.Unlock()
 	m := Msg{Role: "assistant"}
@@ -725,6 +787,9 @@ func (s *Session) generate(ctx context.Context, ctxSize int) (Msg, error) {
 			}
 			t.Function.Name += c.Function.Name
 			t.Function.Arguments += c.Function.Arguments
+			if m.tokens%64 == 0 && spinning(t.Function.Arguments) {
+				return m, errStuck
+			}
 		}
 	}
 	if rest := strings.TrimSpace(open.held); rest != "" {
@@ -773,6 +838,9 @@ func (s *Session) generate(ctx context.Context, ctxSize int) (Msg, error) {
 		}
 	}
 	if m.Content == "" && len(m.Calls) == 0 {
+		if tools != nil { // в работе над проектом молчание не повод всё бросать, пробуем ещё раз
+			return m, errStuck
+		}
 		return m, errors.New("Модель ничего не ответила. Попробуй ещё раз")
 	}
 	return m, nil

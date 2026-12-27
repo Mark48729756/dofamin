@@ -1,0 +1,55 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestDoubles(t *testing.T) {
+	if g := doubles("class A:\n    def x(self):\n        pass\n\n    def y(self):\n        pass\n\n    def x(self):\n        return 1\n"); !strings.Contains(g, "A.x (строки 2 и 8)") {
+		t.Error(g)
+	}
+	for _, ok := range []string{"class A:\n    def x(self): pass\nclass B:\n    def x(self): pass\n", "class A:\n    @property\n    def x(self): pass\n    @x.setter\n    def x(self, v): pass\n",
+		"def a():\n    def h(): pass\ndef b():\n    def h(): pass\n", "try:\n    import x\n    def f(): pass\nexcept ImportError:\n    def f(): pass\n"} {
+		if g := doubles(ok); g != "" {
+			t.Errorf("%q: %s", ok, g)
+		}
+	}
+}
+
+func TestSpinning(t *testing.T) {
+	if !spinning(strings.Repeat(`    x = compute(a, b)\n    y = compute(b, a)\n`, 90)) {
+		t.Error("круг не замечен")
+	}
+	var b strings.Builder
+	for i := range 300 {
+		b.WriteString("    self.assertEqual(f(" + strings.Repeat("9", i%7+1) + "), " + string(rune('a'+i%26)) + ")\\n")
+	}
+	if spinning(b.String()) {
+		t.Error("обычный код принят за круг")
+	}
+}
+
+func TestTrimBase(t *testing.T) {
+	d := filepath.Join(t.TempDir(), "игра")
+	_ = os.MkdirAll(filepath.Join(d, "lib"), 0o755)
+	_ = os.WriteFile(filepath.Join(d, "main.py"), []byte("x"), 0o600)
+	s := &Session{Dir: d}
+	for in, want := range map[string]string{"игра/main.py": "main.py", "main.py": "main.py", "игра": "", "lib/a.py": "lib/a.py", "игра/new.py": "new.py", "./игра/lib": "lib"} {
+		p, err := s.resolve(in)
+		root, _ := s.resolve("")
+		if err != nil {
+			t.Fatal(in, err)
+		}
+		root, _ = filepath.EvalSymlinks(root)
+		if p != filepath.Join(root, filepath.FromSlash(want)) {
+			t.Errorf("%s: %s", in, p)
+		}
+	}
+	_ = os.MkdirAll(filepath.Join(d, "игра"), 0o755)
+	if p, _ := s.resolve("игра/new.py"); !strings.HasSuffix(filepath.ToSlash(p), "игра/игра/new.py") {
+		t.Error("настоящую папку трогать нельзя:", p)
+	}
+}

@@ -110,7 +110,7 @@ func (s *Session) written(from int) (l []string) {
 	defer s.mu.Unlock()
 	seen := map[string]bool{}
 	for _, it := range s.Items[min(from, len(s.Items)):] {
-		if strings.HasSuffix(it.Tool, "_file") && it.Tool != "read_file" && it.State == "done" && !seen[it.Arg] {
+		if strings.HasSuffix(it.Tool, "_file") && it.Tool != "read_file" && it.State == "done" && !seen[it.Arg] && filepath.Base(it.Arg) != checkFile {
 			seen[it.Arg] = true
 			l = append(l, it.Arg)
 		}

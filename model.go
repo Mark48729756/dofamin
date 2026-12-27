@@ -369,7 +369,9 @@ func launch(ctx context.Context, exe, model string) error {
 		// кеш по умолчанию до 8 ГБ: на домашнем ПК память уходит на диск, и ответа ждёшь минутами
 		"--cache-ram", "512",
 		// закладки в разговоре: без них модель перечитывает его целиком на каждое сообщение
-		"--checkpoint-min-step", "128", "--ctx-checkpoints", "6"}
+		"--checkpoint-min-step", "128", "--ctx-checkpoints", "6",
+		// повторы (правка файла, переписывание) угадываются сразу кусками: ответ тот же, а быстрее в 3–5 раз
+		"--spec-type", "ngram-simple"}
 	if eyes.Load() {
 		args = append(args, "--mmproj", filepath.Join(dataDir, eyesFile))
 	}

@@ -72,12 +72,14 @@ type Session struct {
 
 	// только внутри идущего ответа
 	desk    Desk
-	free    bool        // разрешено управлять до конца задачи
-	live    *exec.Cmd   // программа, которую человек запустил кнопкой
-	hot     bool        // пишем заново другим способом
-	web     bool        // в этой работе читали страницы из интернета
-	hidden  bool        // окно Дофамина убрано
-	acting  atomic.Bool // идёт управление: Esc в любой программе останавливает
+	free    bool              // разрешено управлять до конца задачи
+	live    *exec.Cmd         // программа, которую человек запустил кнопкой
+	hot     bool              // пишем заново другим способом
+	lost    map[string]string // правки, которые ничего не изменили: файл и старый текст
+	ponder  bool              // перед следующим шагом подумать
+	web     bool              // в этой работе читали страницы из интернета
+	hidden  bool              // окно Дофамина убрано
+	acting  atomic.Bool       // идёт управление: Esc в любой программе останавливает
 	unwatch chan struct{}
 	prev    image.Image // экран до действия
 	same    string      // последнее действие и сколько раз подряд оно ничего не дало
@@ -335,7 +337,7 @@ func (s *Session) start(text string, files []Attach, from int) error {
 		s.Notes = nil
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	s.cancel, s.web, s.hot = cancel, false, false
+	s.cancel, s.web, s.hot, s.ponder, s.lost = cancel, false, false, false, nil
 	if s.Title == "" {
 		s.Draft = true
 		if s.Title = one(text, 60); s.Title == "" {

@@ -67,7 +67,7 @@ func (s *Session) resolve(p string) (string, error) {
 		return s.Dir, nil
 	}
 	if !filepath.IsAbs(p) {
-		p = filepath.Join(s.Dir, p)
+		p = filepath.Join(s.Dir, s.trimBase(p))
 	}
 	p = filepath.Clean(p)
 	rest := ""
@@ -85,6 +85,22 @@ func (s *Session) resolve(p string) (string, error) {
 		rest = filepath.Join(filepath.Base(cur), rest)
 		cur = up
 	}
+}
+
+// trimBase: модель иногда пишет «проект/main.py», хотя уже находится в папке «проект». Лишнее имя убираем.
+func (s *Session) trimBase(p string) string {
+	base := filepath.Base(s.Dir)
+	head, rest, ok := strings.Cut(filepath.ToSlash(filepath.Clean(p)), "/")
+	if head != base {
+		return p
+	}
+	if _, err := os.Lstat(filepath.Join(s.Dir, base)); err == nil { // такая папка внутри правда есть
+		return p
+	}
+	if !ok {
+		return "."
+	}
+	return filepath.FromSlash(rest)
 }
 
 func (s *Session) inside(p string) bool {
@@ -188,6 +204,9 @@ func (s *Session) do(ctx context.Context, c Call) string {
 		if out == "" {
 			return "Выполнено, вывода нет"
 		}
+		if base := filepath.Base(s.Dir); strings.Contains(out, "No module named '"+base) {
+			out += "\nТы уже внутри папки " + base + ", поэтому импортируй без её имени: не «from " + base + ".cart import Cart», а «from cart import Cart». Программы запускай так: python main.py"
+		}
 		return out
 	}
 	p, err := s.resolve(g.Path)
@@ -240,6 +259,22 @@ func (s *Session) do(ctx context.Context, c Call) string {
 			}
 			next += g.Content
 		}
+		if name == "edit_file" && next != old {
+			s.mu.Lock()
+			delete(s.lost, p)
+			s.mu.Unlock()
+		}
+		if exists && next == old && name == "edit_file" {
+			s.mu.Lock()
+			if s.lost == nil {
+				s.lost = map[string]string{}
+			}
+			s.lost[p] = g.Old
+			s.mu.Unlock()
+		}
+		if exists && next == old { // «правка», после которой всё как было: модель считает, что починила
+			return fail("файл не изменился, новый текст такой же, как старый. Посмотри на ошибку ещё раз: что именно должно стать другим?")
+		}
 		s.change(i, func(it *Item) { it.Diff, it.Add, it.Del = diff(old, next) })
 		if m := modeOf(s.mode()); m != "full" && !(in && m == "auto") && !s.ask(ctx, i, in) {
 			return refused
@@ -249,7 +284,7 @@ func (s *Session) do(ctx context.Context, c Call) string {
 		}
 		s.change(i, func(it *Item) { it.State = "done" })
 		s.keepUndo(i, Undo{p, old, next, exists})
-		return fmt.Sprintf("Готово, в файле строк: %d", strings.Count(strings.TrimRight(next, "\n"), "\n")+1) + outline(next)
+		return fmt.Sprintf("Готово, в файле строк: %d", strings.Count(strings.TrimRight(next, "\n"), "\n")+1) + outline(next) + pyNote(p, next)
 	default:
 		return fail("нет инструмента " + name)
 	}
