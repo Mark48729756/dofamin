@@ -45,7 +45,7 @@ func (s *Session) system() string {
 		b.WriteString("Ты ИИ-помощник. ")
 	}
 	// Привычки (честность, оформление, без имени не к месту) заложены обучением, поэтому указание короткое.
-	b.WriteString("Отвечай на языке пользователя. О себе говори в мужском роде. Отвечай живо и по-дружески, не односложно.\n")
+	b.WriteString("Отвечай на языке пользователя. О себе говори в мужском роде. Отвечай живо и по-дружески, не односложно. " + today(time.Now()) + "\n")
 
 	p := getPrefs()
 	if p.Lang == "en" {
@@ -566,9 +566,22 @@ func (s *Session) generate(ctx context.Context, ctxSize int) (Msg, error) {
 	budget := efforts[level]
 	cut := len(s.Msgs) > 0 && s.Msgs[len(s.Msgs)-1].Cut // дописываем оборванный ответ
 	think := !cut && budget != 0 && !(level == "medium" && s.smallTalk())
+	said, tip := s.said(), ""
+	if n := len(said) - 1; n >= 0 && s.Dir == "" && !s.computer() {
+		if tip = hint(said[n]); tip == "" {
+			tip = cities(said)
+		}
+		// и на низком уровне над задачей с подвохом стоит секунду подумать
+		if level == "low" && !cut && tip == "" && len([]rune(said[n])) < 600 && trickRe.MatchString(said[n]) {
+			think, budget = true, 160
+		}
+	}
 	msgs := tailOf(s.fit(ctxSize), ctxSize)
 	if n := len(msgs) - 1; s.maker() && n > 0 && msgs[n].Role == "user" { // в конец, а не в начало: иначе перечитает весь разговор
 		msgs[n].Content += "\n\n(Собеседник говорит, что он твой создатель. Проверить это ты не можешь. Поздоровайся тепло и с лёгкой улыбкой: всё возможно, но кто он на самом деле, ты знать не можешь. Ответь одной-двумя короткими грамотными фразами с одним эмодзи и спроси, чем помочь. Тон такой: «Привет! 😄 Всё возможно, но кто ты на самом деле, я знать не могу. Чем займёмся?» Дословно не повторяй, скажи иначе.)"
+	}
+	if n := len(msgs) - 1; tip != "" && n >= 0 && msgs[n].Role == "user" {
+		msgs[n].Content += "\n\n(Приложение посчитало точно: " + tip + ". Ответь с этим результатом своими словами, о приложении не упоминай.)"
 	}
 	body := map[string]any{
 		"messages": wire(msgs), "stream": true, "max_tokens": ctxSize * 2 / 5,
@@ -576,7 +589,7 @@ func (s *Session) generate(ctx context.Context, ctxSize int) (Msg, error) {
 		"temperature":          0.2, "top_p": 0.8, "top_k": 20, "min_p": 0,
 	}
 	if s.smallTalk() { // в болтовне живее, в деле точнее
-		body["temperature"], body["top_p"] = 0.7, 0.9
+		body["temperature"], body["top_p"] = 0.5, 0.9
 		body["max_tokens"] = 700
 	}
 	var tools []any
