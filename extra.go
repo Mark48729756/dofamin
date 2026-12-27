@@ -17,6 +17,8 @@ type Prefs struct {
 	About    string    `json:"about"` // что Дофамину помнить во всех чатах
 	Commands []Command `json:"commands"`
 	NoWeb    bool      `json:"noweb,omitempty"` // не искать в интернете
+	Name     string    `json:"name,omitempty"`  // как обращаться к человеку
+	Lang     string    `json:"lang,omitempty"`  // ru или en; пусто, если первое знакомство ещё не прошло
 }
 
 type Command struct {
@@ -39,6 +41,24 @@ func loadPrefs() {
 }
 
 func getPrefs() Prefs { prefsMu.Lock(); defer prefsMu.Unlock(); return prefs }
+
+// setWho запоминает имя человека и язык.
+func setWho(name, lang *string) error {
+	prefsMu.Lock()
+	defer prefsMu.Unlock()
+	p := prefs
+	if name != nil {
+		n := []rune(strings.Join(strings.Fields(clean(*name)), " "))
+		p.Name = string(n[:min(len(n), 40)])
+	}
+	if lang != nil {
+		if *lang != "ru" && *lang != "en" {
+			return errors.New("Такого языка пока нет")
+		}
+		p.Lang = *lang
+	}
+	return keepPrefs(p)
+}
 
 func setPrefs(about *string, cmds *[]Command, noWeb *bool) error {
 	prefsMu.Lock()
@@ -72,6 +92,11 @@ func setPrefs(about *string, cmds *[]Command, noWeb *bool) error {
 	if noWeb != nil {
 		p.NoWeb = *noWeb
 	}
+	return keepPrefs(p)
+}
+
+// keepPrefs пишет настройки на диск; prefsMu уже взят.
+func keepPrefs(p Prefs) error {
 	b, _ := json.MarshalIndent(p, "", "  ")
 	if err := os.WriteFile(filepath.Join(dataDir, "prefs.json"), b, 0o600); err != nil {
 		return errors.New("Не смог сохранить настройки")

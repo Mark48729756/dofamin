@@ -52,7 +52,7 @@ const zoom=src=>{if(src){$("dzi").src=src;$("dz").showModal()}};$("dz").onclick=
 const NAME={list_files:["dir","Смотрю папку","Посмотрел папку"],read_file:["read_file","Читаю","Прочитал"],search:["search","Ищу","Поискал"],check:["shield","Проверяю запуск","Проверил запуск"],web_search:["globe","Ищу в интернете","Искал в интернете"],edit_file:["edit_file","Правка","Изменил"],write_file:["edit_file","Новый текст файла","Записал"],append_file:["edit_file","Продолжение файла","Дописал"],run:["run","Команда","Выполнил команду"],
   screen:["pc","Смотрю на экран","Посмотрел на экран"],click:["mouse","Нажимаю","Нажал"],type_text:["edit_file","Печатаю","Напечатал"],press:["run","Нажимаю клавиши","Нажал клавиши"],scroll:["mouse","Прокручиваю","Прокрутил"],open_app:["pc","Открываю","Открыл"],drag:["mouse","Перетаскиваю","Перетащил"],wait:["pc","Жду","Подождал"]};
 const DESK=["screen","click","type_text","press","scroll","open_app","drag","wait"],isDesk=x=>DESK.includes(x.tool);
-const clock=t=>{if(!t)return"";const d=new Date(t),h=d.toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"});return new Date().toDateString()===d.toDateString()?h:d.toLocaleDateString("ru",{day:"numeric",month:"short"})+", "+h};
+const clock=t=>{if(!t)return"";const d=new Date(t),h=d.toLocaleTimeString(Lang.on?"en":"ru",{hour:"2-digit",minute:"2-digit"});return new Date().toDateString()===d.toDateString()?h:d.toLocaleDateString(Lang.on?"en":"ru",{day:"numeric",month:"short"})+", "+h};
 const actb=(a,ic,t)=>`<button type="button" data-act="${a}" aria-label="${t}" title="${t}">${ico(ic)}</button>`;
 function html(x){
   if(x.kind==="user"){const f=(x.files||[]).map(n=>/\.(png|jpe?g)$/i.test(n)&&x.img?"":`<span>${ico("read_file")}<b>${esc(n)}</b></span>`).join("");
@@ -134,7 +134,7 @@ $("rec").onclick=guardLater(async e=>{const b=e.target.closest("button");if(b)aw
 function ui(){const v=cur||draft,m=S.model,home=!cur||!cur.items.length,flipped=document.body.classList.contains("home")!==home,cold=/none|error|download/.test(m.status),load=m.status==="loading";document.body.classList.toggle("home",home);if(document.body.classList.contains("cold")!==cold){document.body.classList.toggle("cold",cold);size()}$("hi").hidden=!home;Sign.set({kind:sec,shown:home});
   document.body.classList.toggle("code",sec==="code");$("hil").setAttribute("aria-label",sec==="code"?"Dopamine Code":"Dopamine Chat");$("newt").textContent=sec==="code"?"Новая задача":"Новый чат";$("dir1").hidden=sec!=="code";
   $("hello").classList.toggle("sh",load);$("hello").textContent=load?(m.label||"Просыпаюсь")+"…":v.dir?`Что сделаем в «${base(v.dir)}»?`:sec==="code"?"Какой проект откроем?":"О чём поговорим?";
-  $("title").textContent=cur?.title||"";document.title=cur?.title?cur.title+" · Дофамин":"Дофамин";
+  $("hiw").textContent=S.prefs?.name?`Привет, ${S.prefs.name}!`:"Привет!";$("title").textContent=cur?.title||"";document.title=cur?.title?cur.title+" · Дофамин":"Дофамин";
   $("dirn").textContent=v.dir?base(v.dir):"Выбрать проект";$("desk").hidden=!S.computer||!v.computer;$("net").setAttribute("aria-pressed",!S.prefs?.noweb);$("net").dataset.tip=S.prefs?.noweb?"Поиск в интернете выключен":"Ищет в интернете, когда нужно";$("dir1").title=v.dir||"Выбрать папку проекта";$("dir1").disabled=!!cur;
   $("mode").hidden=!v.dir;$("mode").firstChild.textContent=MODE[v.mode]||MODE.auto;$("model").children[0].textContent="Lithium";$("model").children[1].textContent=EFF[v.effort]?.[0]||"";
   $("q").placeholder=home?(sec==="code"?"Опиши, что нужно сделать":"Спроси что угодно"):cur?.running?"Напиши следующее, отправлю, когда закончит":"Ответить";
@@ -150,11 +150,11 @@ function left(m){const t=performance.now();if(pace.length&&(pace.at(-1)[1]>m.hav
 function setup(){const m=S.model,b=$("setup"),k=m.status+(m.label||"")+(m.error||"");b.hidden=m.status==="ready";b.classList.toggle("ld",m.status==="loading");
   Sign.set(m.status==="ready"?{done:1}:m.status==="download"&&/модель/.test(m.label)?{done:m.total>0?m.have/m.total*.98:0,spin:.5}:m.status==="error"?{spin:.12}:{done:0,spin:m.status==="none"?.3:.9});
   if(m.status==="download"){if(setupKey!==k)b.innerHTML=`<h2>${esc(m.label)}</h2><p>Только в первый раз. Можно закрыть окно, потом продолжу с этого же места.</p><progress></progress><div class="pr"><span></span><span></span></div><button type="button" class="b" style="margin-top:16px" data-s="cancel">Пауза</button>`;
-    const p=b.querySelector("progress"),[x,y]=b.querySelectorAll(".pr span");p.max=m.total;p.value=m.have;x.textContent=`${gb(m.have,m.total)} из ${gb(m.total,m.total)}`;y.textContent=left(m)}
+    const p=b.querySelector("progress"),[x,y]=b.querySelectorAll(".pr span");p.max=m.total;p.value=m.have;x.textContent=`${gb(m.have,m.total)} из ${gb(m.total,m.total)}`;y.textContent=left.now=left(m)}
   else if(setupKey!==k){if(m.status==="loading")b.innerHTML=`<p class="sh">${esc(m.label||"Просыпаюсь")}…</p>`;
     else{const pause=/остановлено/.test(m.error||"");b.innerHTML=m.status==="error"?`<h2>${pause?"Загрузка на паузе":"Модель не запустилась"}</h2>${pause?"<p>Скачанное сохранено.</p>":`<p class="err" role="alert">${esc(m.error[0].toUpperCase()+m.error.slice(1))}</p>`}<button type="button" class="b p big" data-s="local">${pause?"Продолжить":"Попробовать ещё раз"}</button>`
       :`<h2>Осталось скачать модель</h2><p>Lithium работает прямо на этом компьютере, без лимитов. Нужно около 3 ГБ, один раз.</p><button type="button" class="b p big" data-s="local">Скачать</button>`}}
-  if(setupKey!==k&&!b.hidden)rise(b,8,300);setupKey=k}
+  if(setupKey!==k&&!b.hidden)rise(b,8,300);setupKey=k;Intro(S)}
 const CARE="";
 const note=(t,bad)=>{if($("note").textContent!==t)rise($("note"),4,260);$("note").textContent=t;$("note").classList.toggle("bad",!!bad);$("note").classList.toggle("tip",t!==CARE);clearTimeout(note.t);if(t!==CARE)note.t=setTimeout(()=>note(CARE),6000)};
 function guard(f){return async(...a)=>{try{await f(...a)}catch(e){note(e.message,true)}}}
@@ -163,7 +163,7 @@ const slot=()=>cur?.id||"new-"+sec;
 const jot=()=>{const v=$("q").value;if(v)drafts[slot()]=v;else delete drafts[slot()];mem("drafts",JSON.stringify(drafts))};
 async function show(id,keep){const k=show.n=(show.n||0)+1,s=id?await api("session?id="+encodeURIComponent(id)):null;if(k!==show.n)return;if(!keep){jot();pend=false}fresh.delete(id);cur=s;if(cur){sec=secOf(cur);mem("sec",sec)}mem("cur",id||"");document.body.classList.remove("menu");if(matchMedia("(max-width:1120px)").matches)document.body.classList.remove("info");$("q").value=keep?$("q").value:drafts[slot()]||"";side();all();size();ui();if(!keep&&cur)rise($("items"),8,260);if(matchMedia("(pointer:fine)").matches)$("q").focus()}
 let born="";
-async function refresh(){S=await api("state");if(born&&born!==S.version)return location.reload();born=S.version;$("ver").textContent="Версия "+S.version;if(!cur&&mem("sec")==="code"){sec="code";draft.dir=draft.dir||lastDir()}const id=cur?.id||mem("cur"),first=!refresh.done;if(first){refresh.done=true;try{drafts=JSON.parse(mem("drafts")||"{}")}catch{}}side();setup();if(id&&S.sessions.some(s=>s.id===id))await show(id,!first);else if(!cur){if(first)$("q").value=drafts[slot()]||"";size();ui()}else await show(null);if(first)setTimeout(()=>document.body.classList.remove("still"),60)}
+async function refresh(){S=await api("state");if(born&&born!==S.version)return location.reload();born=S.version;$("ver").textContent="Версия "+S.version;if(!cur&&mem("sec")==="code"){sec="code";draft.dir=draft.dir||lastDir()}const id=cur?.id||mem("cur"),first=!refresh.done;if(first){refresh.done=true;try{drafts=JSON.parse(mem("drafts")||"{}")}catch{}}if(S.prefs?.lang)Lang.set(S.prefs.lang);side();setup();if(id&&S.sessions.some(s=>s.id===id))await show(id,!first);else if(!cur){if(first)$("q").value=drafts[slot()]||"";size();ui()}else await show(null);if(first)setTimeout(()=>document.body.classList.remove("still"),60)}
 /* пока модель просыпается, сообщение можно отправить заранее */
 let pend=false;
 const waits=new Set();
@@ -173,7 +173,7 @@ function head(h){const i=S.sessions.findIndex(s=>s.id===h.id),was=i>=0&&S.sessio
 function next(id){const n=queue[id];if(!n)return;delete queue[id];if(cur?.id===id&&cur.items.at(-1)?.kind==="error"){$("q").value=n.text;files=n.files;size();ui();$("q").focus();return}guard(api)("send",{id,...n});ui()}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cur&&fresh.delete(cur.id))side()});
 function event(e){
-  if(e.t==="prefs")S.prefs=e.prefs;
+  if(e.t==="prefs"){S.prefs=e.prefs;ui()}
   else if(e.t==="model"){S.model=e.model;setup();const go=pend&&e.model.status==="ready";if(e.model.status!=="loading")pend=false;ui();if(go)send()}
   else if(e.t==="head")head(e.head);
   else if(e.t==="gone"){S.sessions=S.sessions.filter(s=>s.id!==e.id);if(cur?.id===e.id)guard(show)(null);else side()}
@@ -251,7 +251,15 @@ const cmds=()=>[["new","Начать заново","plus",()=>$("new").click()],
   ["full","Полный доступ","bolt",()=>full()],["auto","Спрашивать только опасное","shield",()=>setMode("auto")],["ask","Спрашивать обо всём","edit_file",()=>setMode("ask")],["plan","Только план, без правок","read_file",()=>setMode("plan")],["net","Поиск в интернете: включить или выключить","globe",()=>$("net").click(),"интернет"],
   (cur||draft).dir&&["init","Изучить проект и записать правила в DOFAMIN.md","read_file",()=>{$("q").value="Изучи проект и создай файл DOFAMIN.md: что это за проект, как его запускать и проверять, какие в нём правила. Коротко, до 40 строк.";send()}],
   cur&&["again","Переспросить последнее","again",()=>{const i=cur.items.findLastIndex(x=>x.kind==="user");if(i>=0)redo(i,cur.items[i].text)}],cur&&["save","Скачать переписку","save",guard(()=>save(cur.id))],["remember","Запомнить обо мне","pin",()=>{$("q").value="/запомни ";$("q").focus()},"запомни"],["commands","Свои команды","run",()=>own()],["snow","Снег: включить или выключить","flake",()=>$("snowb").click(),"снег"],["snowman","Слепить снеговика","flake",()=>Snow.build(),"снеговик"],["settings","Настройки","gear",()=>settings()],
-  ...SK.map(k=>[k[0],"Скилл: "+k[1],k[2],()=>skill(k)]),...(S.prefs?.commands||[]).map(c=>[c.name,c.text.replace(/\s+/g," ").slice(0,60),"bulb",()=>{$("q").value=c.text;size();$("q").focus()}])].filter(Boolean);
+  ...SK.map(k=>[k[0],"Скилл: "+k[1],k[2],()=>skill(k),SKE[k[0]][0]]),...(S.prefs?.commands||[]).map(c=>[c.name,c.text.replace(/\s+/g," ").slice(0,60),"bulb",()=>{$("q").value=c.text;size();$("q").focus()}])].filter(Boolean);
+const SKE={"игра":["game","Write the game in Python with pygame as a single file that runs right away. Required: a window, keyboard controls, a score, a losing state and restart on space, 60 frames per second. Do not load images, draw with shapes. Check that it starts."],
+"сайт":["site","Make the page as a single index.html file: styles and script inside, no external libraries. It must look good on a phone and on a computer, with a large heading, a clear button and even spacing. Write real copy, not placeholder text."],
+"бот":["bot","Write a Telegram bot in Python with aiogram 3 as a single file bot.py. Read the token from the BOT_TOKEN environment variable and never put it in the code. Add /start with buttons and a reply to unknown messages. At the end say where to get the token and how to run the bot."],
+"почини":["fix","Find the cause of the bug. First read the file and run it or the tests, then fix one cause with edit_file and check again. Do not rewrite what works. At the end say in one sentence what was wrong."],
+"объясни":["explain","Explain it so a school student understands: one main idea, a real-life example and a short example on the topic. No hard words; if one is unavoidable, explain it at once. End with one question to check understanding."],
+"задача":["solve","Solve it step by step. First write what is given and what to find. Put each formula on its own line in $$…$$. Check the answer by substitution. End with a line “Answer: …”."],
+"текст":["polish","Fix the mistakes and make the text clearer and shorter, keep the meaning and my tone. Give the finished text first, then a list of up to three main edits."],
+"план":["steps","Make a short plan: 4–7 steps, each with a clear result and how long it takes. Mark what can be done today. Do not start until I say so."]};
 /* скиллы: готовые правила под задачу, уходят вместе с сообщением */
 const SK=[["игра","Игра","bolt","Напиши игру на Python с pygame одним файлом, чтобы запускалась сразу. Обязательно: окно, управление с клавиатуры, счёт, проигрыш и перезапуск по пробелу, 60 кадров в секунду. Картинки не подключай, рисуй фигурами. Сначала напиши рабочую основу, потом дописывай уровни и красоту. В конце коротко скажи, как играть."],
 ["сайт","Сайт","globe","Сделай страницу одним файлом index.html: стили и скрипт внутри, без внешних библиотек. Она должна хорошо смотреться на телефоне и на компьютере, с крупным заголовком, понятной кнопкой и аккуратными отступами. Тексты пиши настоящие, без «lorem ipsum»."],
@@ -261,11 +269,11 @@ const SK=[["игра","Игра","bolt","Напиши игру на Python с py
 ["задача","Решить задачу","ok","Реши по шагам. Сначала выпиши, что дано и что найти. Каждую формулу пиши на отдельной строке в $$…$$. Проверь ответ подстановкой. В конце строка «Ответ: …»."],
 ["текст","Улучшить текст","edit_file","Исправь ошибки и сделай текст яснее и короче, сохрани смысл и мой тон. Сначала дай готовый текст, потом списком до трёх главных правок."],
 ["план","План по шагам","read_file","Составь короткий план: 4–7 шагов, у каждого понятный результат и сколько времени займёт. Отметь, что можно сделать уже сегодня. Не начинай делать, пока я не скажу."]];
-const skill=k=>{const f="Скилл «"+k[1]+"»";files=files.filter(x=>!x.name.startsWith("Скилл "));files.push({name:f,text:k[3]});ui();$("q").focus()};
-const skills=()=>{const p=pop($("plus1"),SK.map(k=>[k[2],k[1],()=>skill(k),{small:"/"+k[0]}]),true)};
+const skill=k=>{const f="Скилл «"+k[1]+"»";files=files.filter(x=>!x.name.startsWith("Скилл "));files.push({name:f,text:Lang.on?SKE[k[0]][1]:k[3]});ui();$("q").focus()};
+const skills=()=>{const p=pop($("plus1"),SK.map(k=>[k[2],k[1],()=>skill(k),{small:"/"+(Lang.on?SKE[k[0]][0]:k[0])}]),true)};
 let slashI=0;
 function slash(){const v=$("q").value,m=v.match(/^\/([^\s/]*)$/);if(!m){if(popEl?.slash)shut();return}const f=m[1].toLowerCase(),l=cmds().filter(c=>c[0].startsWith(f)||c[4]?.startsWith(f)||f&&c[1].toLowerCase().includes(f));if(!l.length){if(popEl?.slash)shut();return}
-  const p=pop($("q").closest(".box"),l.map(c=>[c[2],c[1],()=>{$("q").value="";size();c[3]();ui()},{small:"/"+(c[4]||c[0])}]),true);p.slash=true;slashI=Math.min(slashI,l.length-1);p.children[slashI].classList.add("on")}
+  const p=pop($("q").closest(".box"),l.map(c=>[c[2],c[1],()=>{$("q").value="";size();c[3]();ui()},{small:"/"+(Lang.on&&/[а-я]/.test(c[4]||"")?c[0]:Lang.on&&c[4]||c[4]&&/[а-я]/.test(c[4])&&c[4]||c[0])}]),true);p.slash=true;slashI=Math.min(slashI,l.length-1);p.children[slashI].classList.add("on")}
 /* файлы проекта через @ */
 let atN=0;
 async function mention(){const q=$("q"),dir=(cur||draft).dir,m=dir&&q.value.slice(0,q.selectionStart).match(/(?:^|\s)@([^\s@"]*)$/),n=++atN;if(!m){if(popEl?.at)shut();return}
@@ -318,9 +326,11 @@ $("df").onsubmit=e=>{e.preventDefault();dirs($("dp").value).catch(x=>{$("dirs").
 $("dok").onclick=async()=>{try{await dirs($("dp").value)}catch(x){$("dirs").innerHTML=`<p>${esc(x.message)}</p>`;return}draft={dir:D.path,mode:mem("mode")||"auto",effort:draft.effort,computer:draft.computer};const t=$("q").value;jot();sec="code";mem("sec",sec);if(t)drafts["new-code"]=t;$("dd").close();cur=null;guard(show)(null,!!t)};
 /* настройки */
 const theme=()=>{const t=mem("theme");if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;for(const b of $("theme").children)b.setAttribute("aria-pressed",b.dataset.t===t);Sign.set({})};
-function settings(){const m=S.model;$("about").value=S.prefs?.about||"";$("ds").showModal()}
+function settings(){const m=S.model;$("about").value=S.prefs?.about||"";$("uname").value=S.prefs?.name||"";tongue();$("ds").showModal()}
+const tongue=()=>{for(const b of $("lang").children)b.setAttribute("aria-pressed",b.dataset.l===(Lang.on?"en":"ru"))};
+$("lang").onclick=guard(async e=>{const l=e.target.closest("button")?.dataset.l;if(!l)return;await api("prefs",{lang:l});S.prefs.lang=l;Lang.set(l);tongue()});
 $("cfg").onclick=()=>settings();$("theme").onclick=e=>{const b=e.target.closest("button");if(!b)return;mem("theme",b.dataset.t);if(document.startViewTransition&&!calm())document.startViewTransition(theme);else theme()};
-$("sok").onclick=()=>$("ds").close();$("ds").addEventListener("close",guard(async()=>{const t=$("about").value.trim();if(t!==(S.prefs?.about||""))await api("prefs",{about:t})}));
+$("sok").onclick=()=>$("ds").close();$("ds").addEventListener("close",guard(async()=>{const t=$("about").value.trim();const n=$("uname").value.trim();if(t!==(S.prefs?.about||"")||n!==(S.prefs?.name||""))await api("prefs",{about:t,name:n});S.prefs.name=n;ui()}));
 /* свои команды */
 function own(){$("ds").close();$("ce").textContent="Вызываются через / в поле сообщения.";$("cl").innerHTML=S.prefs.commands.map((c,i)=>`<div><span>/${esc(c.name)}<small>${esc(c.text)}</small></span><button type="button" data-n="${i}" aria-label="Удалить /${esc(c.name)}">${ico("bin")}</button></div>`).join("")||"<p>Пока ни одной. Сохрани просьбу, которую часто повторяешь.</p>";if(!$("dc").open)$("dc").showModal()}
 const setOwn=async l=>{try{await api("prefs",{commands:l});S.prefs.commands=(await api("state")).prefs.commands;own();return true}catch(e){$("ce").textContent=e.message}};

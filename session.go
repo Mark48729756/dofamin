@@ -59,6 +59,7 @@ type Session struct {
 	Computer bool      `json:"computer"` // можно предлагать управление компьютером
 	Updated  time.Time `json:"updated"`
 	Pin      bool      `json:"pin,omitempty"`
+	Draft    bool      `json:"draft,omitempty"` // название пока из начала сообщения, модель придумает своё
 	Items    []*Item   `json:"items"`
 	Msgs     []Msg     `json:"msgs"`
 	Notes    []string  `json:"notes,omitempty"` // что модель должна узнать со следующим сообщением
@@ -336,6 +337,7 @@ func (s *Session) start(text string, files []Attach, from int) error {
 	ctx, cancel := context.WithCancel(context.Background())
 	s.cancel, s.web, s.hot = cancel, false, false
 	if s.Title == "" {
+		s.Draft = true
 		if s.Title = one(text, 60); s.Title == "" {
 			s.Title = it.Files[0]
 		}
@@ -386,6 +388,7 @@ func (s *Session) more() error {
 }
 
 func (s *Session) goTurn(ctx context.Context, cancel context.CancelFunc, first *Msg) {
+	hushTitle()
 	go func() {
 		s.turn(ctx, first)
 		s.endDesk()
@@ -396,6 +399,7 @@ func (s *Session) goTurn(ctx context.Context, cancel context.CancelFunc, first *
 		s.save()
 		s.sendHead()
 		s.mu.Unlock()
+		s.entitle()
 	}()
 }
 
@@ -452,7 +456,7 @@ func (s *Session) rename(title string, pin *bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if title = one(strings.TrimSpace(title), 80); title != "" {
-		s.Title = title
+		s.Title, s.Draft = title, false
 	}
 	if pin != nil {
 		s.Pin = *pin
