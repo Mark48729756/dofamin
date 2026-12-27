@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const version = "0.24"
+const version = "0.25"
 
 type Config struct {
 	URL   string `json:"url"`   // адрес модели, после # ключ
@@ -56,7 +56,10 @@ func main() {
 		alert(fmt.Sprintf("Не могу создать папку %s: %v", dataDir, err))
 		os.Exit(1)
 	}
-	if u, v := runningCopy(); u != "" && v == version { // уже запущен: просто показываем ещё одно окно
+	if u, v := runningCopy(); u != "" && v == version && *noWindow { // оболочке достаточно адреса уже запущенного
+		fmt.Println(u)
+		return
+	} else if u != "" && v == version { // уже запущен: просто показываем ещё одно окно
 		openWindow(u + "app.html")
 		return
 	} else if u != "" { // запущена другая версия: иначе открылось бы её старое окно

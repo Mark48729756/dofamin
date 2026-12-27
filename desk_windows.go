@@ -295,7 +295,7 @@ func listWindows() (l []winWindow) {
 		if cloaked != 0 {
 			continue
 		}
-		own := strings.HasPrefix(class, "Chrome_WidgetWin") && (title == "Дофамин" || strings.HasSuffix(title, "· Дофамин"))
+		own := strings.HasPrefix(class, "Chrome_WidgetWin") && (title == "Дофамин" || strings.HasSuffix(title, "· Дофамин") || title == "Dopamine" || strings.HasSuffix(title, "· Dopamine"))
 		l = append(l, winWindow{h, title, own})
 	}
 	return
