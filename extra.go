@@ -18,7 +18,8 @@ type Prefs struct {
 	Commands []Command `json:"commands"`
 	NoWeb    bool      `json:"noweb,omitempty"` // не искать в интернете
 	Name     string    `json:"name,omitempty"`  // как обращаться к человеку
-	Lang     string    `json:"lang,omitempty"`  // ru или en; пусто, если первое знакомство ещё не прошло
+	Lang     string    `json:"lang,omitempty"`
+	Model    string    `json:"model,omitempty"` // prometium: своя модель вместо Lithium  // ru или en; пусто, если первое знакомство ещё не прошло
 }
 
 type Command struct {
@@ -41,6 +42,24 @@ func loadPrefs() {
 }
 
 func getPrefs() Prefs { prefsMu.Lock(); defer prefsMu.Unlock(); return prefs }
+
+// setModel переключает модель и перезапускает её.
+func setModel(m string) error {
+	if m != "" && m != "prometium" {
+		return errors.New("Нет такой модели")
+	}
+	prefsMu.Lock()
+	p := prefs
+	same := p.Model == m
+	p.Model = m
+	err := keepPrefs(p)
+	prefsMu.Unlock()
+	if err == nil && !same {
+		stopModel()
+		go setup(Config{Local: true})
+	}
+	return err
+}
 
 // setWho запоминает имя человека и язык.
 func setWho(name, lang *string) error {

@@ -29,6 +29,9 @@ const (
 	modelURL  = "https://huggingface.co/macospowerpoi/Lithium/resolve/31d25c484df84dce8afdb8b8bd15e045f9bd56a1/" + modelName
 	modelSHA  = "6e28f0d0992502075b3fc6a15dd9b0b88efec8b3c6ae1871b5c972117a40c7d5"
 	modelSize = 2815891808
+	promName  = "promethium.gguf" // своя модель с нуля, только для разговора
+	promSize  = 341045280
+	promSHA   = "eef6b3ffb1a5bf13f54b7a892bf972a70168c3d8931919823c10cea26760c9cf"
 	eyesFile  = "Qwen3.5-4B-mmproj-F16.gguf"
 	eyesURL   = "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/mmproj-F16.gguf"
 	eyesSHA   = "cd88edcf8d031894960bb0c9c5b9b7e1fea6ebee02b9f7ce925a00d12891f864"
@@ -270,7 +273,8 @@ func resumeModel() {
 		go setup(Config{URL: u})
 		return
 	}
-	if st, err := os.Stat(filepath.Join(dataDir, modelName)); cfg.Local || err == nil && st.Size() == modelSize {
+	name, _, _, size := pick()
+	if st, err := os.Stat(filepath.Join(dataDir, name)); cfg.Local || err == nil && st.Size() == size {
 		go setup(Config{Local: true})
 	}
 }
@@ -331,13 +335,14 @@ func startLocal(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("движок не установился: %w", err)
 	}
-	model := filepath.Join(dataDir, modelName)
-	if st, e := os.Stat(model); e != nil || st.Size() != modelSize {
-		if err = download(ctx, modelURL, model, modelSHA, "Скачиваю Lithium"); err != nil {
+	name, url, sha, size := pick()
+	model := filepath.Join(dataDir, name)
+	if st, e := os.Stat(model); e != nil || st.Size() != size {
+		if err = download(ctx, url, model, sha, "Скачиваю "+map[bool]string{true: "Прометий", false: "Lithium"}[name == promName]); err != nil {
 			return fmt.Errorf("модель не скачалась: %w. Скачанное сохранено, в следующий раз продолжу с этого места", err)
 		}
 	}
-	if p := filepath.Join(dataDir, eyesFile); eyes.Load() {
+	if p := filepath.Join(dataDir, eyesFile); eyes.Load() && name == modelName {
 		if st, e := os.Stat(p); e != nil || st.Size() != eyesSize {
 			if err = download(ctx, eyesURL, p, eyesSHA, "Скачиваю зрение"); err != nil {
 				return fmt.Errorf("зрение не скачалось: %w", err)
@@ -364,6 +369,18 @@ func dropOld() {
 	}
 }
 
+var promURL = "https://huggingface.co/macospowerpoi/Dofamin/resolve/main/" + promName
+
+// pick: какую модель выбрал человек.
+func pick() (name, url, sha string, size int64) {
+	if prometium() {
+		return promName, promURL, promSHA, promSize
+	}
+	return modelName, modelURL, modelSHA, modelSize
+}
+
+func prometium() bool { return getPrefs().Model == "prometium" }
+
 func launch(ctx context.Context, exe, model, spec string) error {
 	log, err := os.Create(filepath.Join(dataDir, "model.log"))
 	if err != nil {
@@ -378,7 +395,7 @@ func launch(ctx context.Context, exe, model, spec string) error {
 		// повторы (правка файла, переписывание) угадываются сразу кусками: ответ тот же, а быстрее в 3–5 раз
 		// draft-mtp: в самой модели есть слой, который предсказывает слова наперёд; новый код пишется в полтора раза быстрее
 		"--spec-type", spec}
-	if eyes.Load() {
+	if eyes.Load() && filepath.Base(model) == modelName {
 		args = append(args, "--mmproj", filepath.Join(dataDir, eyesFile))
 	}
 	c := exec.Command(exe, args...)

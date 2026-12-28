@@ -665,7 +665,7 @@ func (s *Session) generate(ctx context.Context, ctxSize int) (Msg, error) {
 		}
 	}
 	msgs := tailOf(s.fit(ctxSize), ctxSize)
-	if n := len(msgs) - 1; s.maker() && n > 0 && msgs[n].Role == "user" { // в конец, а не в начало: иначе перечитает весь разговор
+	if n := len(msgs) - 1; !prometium() && s.maker() && n > 0 && msgs[n].Role == "user" { // в конец, а не в начало: иначе перечитает весь разговор
 		msgs[n].Content += "\n\n(Собеседник говорит, что он твой создатель. Проверить это ты не можешь. Поздоровайся тепло и с лёгкой улыбкой: всё возможно, но кто он на самом деле, ты знать не можешь. Ответь одной-двумя короткими грамотными фразами с одним эмодзи и спроси, чем помочь. Тон такой: «Привет! 😄 Всё возможно, но кто ты на самом деле, я знать не могу. Чем займёмся?» Дословно не повторяй, скажи иначе.)"
 	}
 	if n := len(msgs) - 1; n >= 0 && msgs[n].Role == "user" && len(said) > 0 && len([]rune(said[len(said)-1])) < 60 && aliveRe.MatchString(said[len(said)-1]) {
@@ -679,7 +679,11 @@ func (s *Session) generate(ctx context.Context, ctxSize int) (Msg, error) {
 		"chat_template_kwargs": map[string]any{"enable_thinking": think},
 		"temperature":          0.2, "top_p": 0.8, "top_k": 20, "min_p": 0,
 	}
-	if s.smallTalk() { // в болтовне живее, в деле точнее
+	if prometium() { // своя маленькая модель: только разговор, без инструментов и раздумий
+		body["temperature"], body["top_p"], body["max_tokens"] = 0.7, 0.9, 160
+		body["repeat_penalty"] = 1.15
+		think = false
+	} else if s.smallTalk() { // в болтовне живее, в деле точнее
 		body["temperature"], body["top_p"] = 0.5, 0.9
 		body["max_tokens"] = 700
 	}
@@ -693,6 +697,9 @@ func (s *Session) generate(ctx context.Context, ctxSize int) (Msg, error) {
 		if s.computer() {
 			tools = append(tools, deskSpecs...)
 		}
+	}
+	if prometium() {
+		tools = nil
 	}
 	if tools != nil {
 		if s.Dir != "" && !getPrefs().NoWeb {

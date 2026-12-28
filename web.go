@@ -196,6 +196,7 @@ func api(w http.ResponseWriter, r *http.Request, name string) {
 		Computer           *bool
 		OK, Always         bool
 		About, Name, Lang  *string
+		Model              *string
 		Commands           *[]Command
 		Item               int
 	}
@@ -212,6 +213,12 @@ func api(w http.ResponseWriter, r *http.Request, name string) {
 		if err := setPrefs(q.About, q.Commands, q.NoWeb); err != nil {
 			bad(w, err.Error())
 			return
+		}
+		if q.Model != nil {
+			if err := setModel(*q.Model); err != nil {
+				bad(w, err.Error())
+				return
+			}
 		}
 		if q.Name != nil || q.Lang != nil {
 			if err := setWho(q.Name, q.Lang); err != nil {
